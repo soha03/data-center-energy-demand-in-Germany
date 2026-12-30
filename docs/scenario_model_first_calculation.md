@@ -1,0 +1,43 @@
+# Equipment-stock calculation: first implementation
+
+**Status:** Implemented calculation component; not a calibrated forecast.
+
+## 1. Why start with servers?
+
+The BMWK-commissioned Borderstep report provides two server-stock and average-power reference points: 1.9 million servers at 223 W in 2010 and 2.4 million at 443 W in 2024. It also reports average PUE values of 1.80 and 1.46 respectively. These inputs allow a transparent server-only diagnostic calculation.
+
+## 2. Calculation
+
+For year \(t\), server IT electricity is calculated as:
+
+\[
+E^{server,IT}_t = N_t \times \bar P_t \times H_t
+\]
+
+where \(N_t\) is the number of servers, \(\bar P_t\) is average server power in watts, and \(H_t\) is the number of hours in the year. The result is converted from Wh to TWh.
+
+The associated facility-energy diagnostic is:
+
+\[
+E^{server,facility}_t = E^{server,IT}_t \times PUE_t
+\]
+
+The implementation accounts for leap years.
+
+## 3. Important interpretation
+
+The calculation treats the reported average server power as average operating power over the year. It does not apply a second utilisation multiplier. If the source's power definition is instead a rated or nameplate value, this assumption must be revised before interpreting the result.
+
+The output is a **server-only diagnostic**, not total data-centre electricity consumption. It excludes storage, network equipment, other IT systems and smaller IT installations, and it does not represent a complete facility population model. It must not be calibrated to the broad Borderstep total by silently adding an unexplained residual.
+
+## 4. Why this is not yet a 2030 scenario
+
+The two reported server-stock observations are insufficient to establish a reliable annual growth path, and the 2024 average power cannot simply be held constant or extrapolated without an explicit assumption. The code therefore provides calculations from supplied inputs rather than generating a forecast.
+
+## 5. Next data requirements
+
+- Verify the precise definition of average server power in the BMWK report and its cited methodology.
+- Obtain annual or vintage-specific server stock and power assumptions where publicly documented.
+- Identify storage and network equipment treatment.
+- Clarify whether the reported PUE applies to the same equipment and facility boundary as the server-stock inputs.
+- Record evidence status and source location for every input before constructing scenarios.
