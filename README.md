@@ -87,22 +87,8 @@ The resulting modelled demand profiles can then be compared with SMARD system da
 
 A later extension may formulate a constrained workload-shifting problem. Its feasibility will depend on evidence about the share of workloads that can be shifted, delay tolerances, energy requirements and operational constraints.
 
-Any optimisation model will state its objective function, constraints, units and assumptions. Results will be interpreted as conditional model outcomes, not as evidence that all data-centre demand is flexible.
+Any optimisation model will state its objective function, constraints, units and assumptions. Results should be interpreted as conditional model outcomes.
 
-## Data quality and research principles
-
-The project will follow these principles throughout:
-
-- Preserve original source files and retain source URLs, retrieval dates, units and metadata.
-- Keep raw, cleaned and modelled data in separate directories.
-- Never silently replace missing observations, interpolate values or remove outliers.
-- Retain statistical observation flags and document all transformations.
-- Check time zones, daylight-saving transitions, duplicated timestamps and interval completeness in time-series data.
-- Keep measured, reported, estimated, forecast and scenario values distinguishable in code, tables and figures.
-- Record assumptions with references and explain why each assumption is needed.
-- Test calculations with small, independently verifiable examples.
-- Report sensitivity to uncertain inputs and avoid false precision.
-- Make scripts reproducible and document software dependencies.
 
 ## Planned repository structure
 
