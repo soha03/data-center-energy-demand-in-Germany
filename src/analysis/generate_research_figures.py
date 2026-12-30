@@ -197,6 +197,80 @@ def plot_forecast_accuracy() -> None:
     save(fig, "03_day_ahead_forecast_accuracy.png")
 
 
+
+def plot_actual_vs_forecast_prices() -> None:
+    rows = read_csv("day_ahead_price_ml_predictions_2025.csv")
+    rows.sort(key=lambda row: row["timestamp_germany"])
+    dates = [row["delivery_date"] for row in rows]
+    actual = [float(row["actual_price_eur_mwh"]) for row in rows]
+    fields = [
+        ("previous_same_hour_eur_mwh", "Previous same hour", GREY),
+        ("trailing_same_hour_mean_eur_mwh", "Trailing same-hour mean", ORANGE),
+        ("ridge_forecast_eur_mwh", "Ridge", BLUE),
+        ("hist_gradient_boosting_forecast_eur_mwh", "Gradient boosting", TEAL),
+    ]
+    # Daily means make the full-year comparison readable without hiding the
+    # hourly forecast evaluation used for the reported error metrics.
+    unique_dates = sorted(set(dates))
+    actual_daily = [
+        sum(v for d, v in zip(dates, actual) if d == day)
+        / dates.count(day) for day in unique_dates
+    ]
+    fig, ax = plt.subplots(figsize=(9.0, 4.9))
+    ax.plot(unique_dates, actual_daily, color=NAVY, linewidth=1.8,
+            label="Actual", zorder=4)
+    for field, label, colour in fields:
+        values = [float(row[field]) for row in rows]
+        daily = [
+            sum(v for d, v in zip(dates, values) if d == day)
+            / dates.count(day) for day in unique_dates
+        ]
+        ax.plot(unique_dates, daily, color=colour, linewidth=1.0,
+                alpha=0.9, label=label)
+    ax.set_ylabel("Daily mean day-ahead price (€/MWh)")
+    ax.set_xlabel("Delivery date, 2025")
+    ax.set_title("Actual and forecast day-ahead prices", loc="left", pad=14)
+    ax.legend(loc="upper left", ncol=2)
+    format_axes(ax)
+    add_source(fig, "Source: SMARD; author's rolling-origin forecasts. Daily means of 8,760 hourly observations.")
+    save(fig, "04_actual_and_forecast_prices_2025.png")
+
+
+def plot_scheduling_strategy_comparison() -> None:
+    rows = read_csv("forecast_driven_scheduling_sensitivity_2025.csv")
+    strategies = [
+        ("previous_same_hour", "Previous same hour", GREY),
+        ("trailing_same_hour_mean", "Trailing mean", ORANGE),
+        ("ridge", "Ridge", BLUE),
+        ("hist_gradient_boosting", "Gradient boosting", TEAL),
+        ("published_price_perfect_information", "Perfect information*", NAVY),
+    ]
+    means = []
+    for key, label, colour in strategies:
+        selected = [
+            float(row["realised_load_weighted_price_eur_mwh"])
+            for row in rows if row["scheduling_strategy"] == key
+        ]
+        if not selected:
+            raise ValueError(f"No scheduling rows found for {key}")
+        means.append((label, sum(selected) / len(selected), colour))
+    means.sort(key=lambda item: item[1])
+    fig, ax = plt.subplots(figsize=(8.8, 4.8))
+    y = list(range(len(means)))
+    bars = ax.barh(y, [item[1] for item in means], color=[item[2] for item in means],
+                   height=0.62, zorder=3)
+    ax.set_yticks(y, [item[0] for item in means])
+    ax.invert_yaxis()
+    for bar, (_, value, _) in zip(bars, means):
+        ax.text(value + 0.025, bar.get_y() + bar.get_height() / 2,
+                f"{value:.3f}", va="center", fontsize=8, color=DARK)
+    ax.set_xlim(86.7, max(item[1] for item in means) + 0.45)
+    ax.set_xlabel("Mean realised load-weighted price (€/MWh)")
+    ax.set_title("Realised scheduling outcomes by price strategy", loc="left", pad=14)
+    format_axes(ax, "x")
+    add_source(fig, "Source: 2025 SMARD prices and modelled demand. Means across 64 operating settings. *Ex-post benchmark, not deployable.")
+    save(fig, "05_scheduling_strategy_comparison.png")
+
 def plot_scheduling_flexibility_sensitivity() -> None:
     rows = read_csv("forecast_driven_scheduling_sensitivity_2025.csv")
     strategies = [
@@ -276,9 +350,11 @@ def main() -> None:
     plot_price_correlations()
     plot_price_by_residual_quartile()
     plot_forecast_accuracy()
+    plot_actual_vs_forecast_prices()
+    plot_scheduling_strategy_comparison()
     plot_scheduling_flexibility_sensitivity()
     plot_scheduling_peak_tradeoff()
-    print("Generated five report-style figures. Scenario figures are modelled, not observed facility data.")
+    print("Generated seven report-style figures. Scenario figures are modelled, not observed facility data.")
 
 
 if __name__ == "__main__":
