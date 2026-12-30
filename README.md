@@ -4,7 +4,7 @@
 
 This project examines the electricity demand associated with data centres in Germany and its implications for the electricity system. It focuses on the growth of digital infrastructure, the possible contribution of AI-related workloads, and the temporal characteristics of electricity demand.
 
-The empirical work will combine published estimates of data-centre electricity consumption with public electricity-system data. Scenario analysis will be used to examine plausible demand trajectories and their implications for system load, renewable generation and electricity-market conditions.
+The empirical work combines published estimates of data-centre electricity consumption with public electricity-system data. Scenario analysis and constrained workload scheduling are used to examine possible implications for system load, renewable generation and electricity-market conditions.
 
 The repository contains validated 2024–2025 hourly SMARD workflows, historical system diagnostics, forecast benchmarks and exploratory demand and flexibility scenarios. Demand profiles and flexibility parameters remain analyst-selected; they are not observed facility-level demand.
 
@@ -38,7 +38,7 @@ The following sources form the initial data inventory. Their definitions and lim
 | Source | Intended use | Measurement status and limitations |
 |---|---|---|
 | [Eurostat: Data centres' electricity consumption (isoc_env_ict_nrg)](https://ec.europa.eu/eurostat/databrowser/view/isoc_env_ict_nrg/default/table) | Annual national data-centre electricity consumption; cross-checking the German baseline and its European context. | Annual data for 2020–2024, in GWh. The indicator is based on national energy statistics. Availability, observation flags and country-specific values must be checked before use. |
-| [Borderstep / German government-commissioned study (2025)](https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Publikationen/Technologie/stand-und-entwicklung-des-rechenzentrumsstandorts-deutschland.pdf?__blob=publicationFile&v=10) | Historical estimates, capacity indicators and published projections for Germany; assessment of modelling assumptions. | The report estimates electricity demand for data centres and smaller IT installations together. Its categories and system boundary must be retained when citing or using its figures. |
+| [Borderstep / Bitkom study (2026)](https://www.borderstep.de/publikation/hintemann-r-hinterholzer-s-san-juan-sosa-d-2026-rechenzentren-in-deutschland-aktuelle-marktentwicklungen-stand-2026-berlin-bitkom/) | Updated estimates, capacity indicators and demand projections for Germany. | The study reports data-centre demand together with smaller IT installations. Its categories and system boundary must be retained when citing or using its figures. |
 | [SMARD market data download](https://www.smard.de/en/downloadcenter/download-market-data/) | German electricity-system context: grid load, generation by source, market data and related variables. | Public system-level data, available at several temporal resolutions. SMARD grid load is electricity taken from the grid; it is not a measurement of data-centre demand. Data coverage and resolution vary by variable. |
 | [SMARD data-use conditions](https://www.smard.de/en/datennutzung) | Licensing and attribution. | Market data are made available under CC BY 4.0, subject to source attribution and the platform's stated conditions. |
 | [International Energy Agency: Energy and AI](https://www.iea.org/reports/energy-and-ai) | International context and scenario assumptions concerning AI, data centres and electricity demand. | Global and regional analysis. Figures will be used with their stated geographic scope, scenario definitions and modelling assumptions. |
@@ -92,9 +92,9 @@ The repository includes a constrained workload-shifting model. Its outputs are c
 Any optimisation model will state its objective function, constraints, units and assumptions. Results should be interpreted as conditional model outcomes.
 
 
-## Planned repository structure
+## Repository structure
 
-The structure will evolve as the research develops.
+The repository currently follows this structure:
 
 ```text
 data-center-energy-demand-in-Germany/
@@ -105,10 +105,8 @@ data-center-energy-demand-in-Germany/
 ├── docs/
 │   ├── literature/       # Literature notes and source assessments
 │   └── data_audit/       # Data dictionaries and source audit
-├── notebooks/            # Exploratory analysis and documented experiments
 ├── src/
 │   ├── data/             # Retrieval and validation routines
-│   ├── processing/       # Cleaning and transformations
 │   ├── scenarios/        # Demand scenario calculations
 │   └── analysis/         # Electricity-system analysis
 ├── outputs/
@@ -125,7 +123,7 @@ Large raw datasets will generally remain outside version control. The repository
 
 The consolidated [project methodology, results and interpretation](docs/research/project_methodology_and_results.md) provides the current research narrative, reported results, reference scenario and limitations. The [workload-flexibility evidence review](docs/research/workload_flexibility_evidence.md) documents the basis and limits of the operational assumptions.
 
-**Current stage: historical system analysis and scenario-based flexibility modelling.**
+**Current stage: historical system analysis, day-ahead price forecasting and scenario-based workload optimisation.**
 
 Completed:
 - [x] Initial research protocol, source register and scenario-model design.
