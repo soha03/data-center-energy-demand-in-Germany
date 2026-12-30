@@ -52,10 +52,9 @@ def facility_energy_twh(it_energy_twh: float, pue: float) -> float:
 def server_energy_diagnostic(
     server_count: float,
     average_server_power_w: float,
-    pue: float,
     year: int,
 ) -> dict[str, float | int]:
-    """Return server-only IT and facility energy diagnostics."""
+    """Return server-only IT electricity diagnostics, without applying PUE."""
     it_energy = server_it_energy_twh(server_count, average_server_power_w, year)
     return {
         "year": year,
@@ -63,6 +62,4 @@ def server_energy_diagnostic(
         "average_server_power_w": average_server_power_w,
         "hours_in_year": hours_in_year(year),
         "server_it_energy_twh": it_energy,
-        "pue": pue,
-        "server_facility_energy_twh": facility_energy_twh(it_energy, pue),
     }
