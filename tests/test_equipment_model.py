@@ -1,0 +1,39 @@
+import pytest
+
+from src.scenarios.equipment_model import (
+    facility_energy_twh,
+    hours_in_year,
+    server_it_energy_twh,
+)
+
+
+def test_hours_in_year_handles_leap_year():
+    assert hours_in_year(2024) == 8784
+    assert hours_in_year(2025) == 8760
+
+
+def test_server_energy_calculation():
+    # 1 million servers at 100 W average for a 8760-hour year = 0.876 TWh.
+    assert server_it_energy_twh(1_000_000, 100, 2025) == pytest.approx(0.876)
+
+
+def test_pue_converts_it_energy_to_facility_energy():
+    assert facility_energy_twh(10.0, 1.5) == pytest.approx(15.0)
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        (-1, 100, 2025),
+        (1_000_000, -100, 2025),
+        (1_000_000, 100, 0),
+    ],
+)
+def test_invalid_server_inputs_are_rejected(args):
+    with pytest.raises(ValueError):
+        server_it_energy_twh(*args)
+
+
+def test_pue_below_one_is_rejected():
+    with pytest.raises(ValueError):
+        facility_energy_twh(10.0, 0.99)
