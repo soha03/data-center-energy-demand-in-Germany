@@ -152,7 +152,8 @@ Remaining research tasks:
 - [ ] Strengthen the data-centre demand baseline and reconcile source boundaries.
 - [ ] Validate the hourly profile assumptions against facility-level or workload-level evidence.
 - [x] Run and interpret the forecast benchmark evaluation on the full SMARD hourly panel.
-- [ ] Calibrate operational flexibility, deadline and power-cap parameters using empirical evidence.\n- [x] Compare global optimisation with the sequential greedy scheduler on the same scenario grid; retain the global LP as the main optimisation benchmark.
+- [ ] Calibrate operational flexibility, deadline and power-cap parameters using empirical evidence.
+- [x] Compare global optimisation with the sequential greedy scheduler on the same scenario grid; retain the global LP as the main optimisation benchmark.
 - [ ] Add spatial/network constraints if sufficiently documented regional data become available.
 
 The 2022 aggregate Borderstep balance is recorded as 17.9 TWh total, 11.8 TWh for IT components and 6.1 TWh for facility infrastructure. These are source-reported estimates, not measurements collected by this project. The server-only calculation is not a calibrated estimate and must not be used as one.
@@ -190,4 +191,10 @@ python src/analysis/forecast_driven_workload_scheduling.py
 python src/analysis/forecast_driven_scheduling_sensitivity.py
 ```
 
-The forecasting script writes full-year, monthly and high-price-hour diagnostics. The reference scheduling script compares four forecast-driven schedules against a published-price perfect-information benchmark. The sensitivity script evaluates all five strategies over the operating-constraint grid using realised 2025 prices.\n\nGenerate the five reproducible research figures after running the corresponding analysis scripts:\n\n`python src/analysis/generate_research_figures.py`\n\nThe script writes figures to `outputs/figures/`: hourly price correlations, prices by residual-load quartile, forecast accuracy, scheduling sensitivity to flexible share, and the price-exposure versus peak-load trade-off.
+The forecasting script writes full-year, monthly and high-price-hour diagnostics. The reference scheduling script compares four forecast-driven schedules against a published-price perfect-information benchmark. The sensitivity script evaluates all five strategies over the operating-constraint grid using realised 2025 prices.
+
+Generate the five reproducible research figures after running the corresponding analysis scripts:
+
+`python src/analysis/generate_research_figures.py`
+
+The script writes figures to `outputs/figures/`: hourly price correlations, prices by residual-load quartile, forecast accuracy, scheduling sensitivity to flexible share, and the price-exposure versus peak-load trade-off.
