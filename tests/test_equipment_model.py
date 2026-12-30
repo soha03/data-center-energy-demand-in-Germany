@@ -37,3 +37,9 @@ def test_invalid_server_inputs_are_rejected(args):
 def test_pue_below_one_is_rejected():
     with pytest.raises(ValueError):
         facility_energy_twh(10.0, 0.99)
+
+
+def test_2024_leap_year_server_energy_arithmetic():
+    # Conditional arithmetic only: assumes 443 W is annual-average power.
+    # This test validates unit conversion, not the source interpretation.
+    assert server_it_energy_twh(2_400_000, 443, 2024) == pytest.approx(9.3391488)
