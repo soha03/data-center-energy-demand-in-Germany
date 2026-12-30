@@ -123,6 +123,8 @@ Large raw datasets will generally remain outside version control. The repository
 
 ## Current status
 
+The consolidated [project methodology, results and interpretation](docs/research/project_methodology_and_results.md) provides the current research narrative, reported results, reference scenario and limitations. The [workload-flexibility evidence review](docs/research/workload_flexibility_evidence.md) documents the basis and limits of the operational assumptions.
+
 **Current stage: historical system analysis and scenario-based flexibility modelling.**
 
 Completed:
@@ -157,7 +159,7 @@ Key audit documents:
 - [Server-power interpretation audit](docs/data_audit/server_power_interpretation.md)
 - [2022 reference energy balance](data/reference/borderstep_2022_energy_balance.csv)
 
-The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational schedulers use published day-ahead prices, assumed available before the delivery day. The greedy and global linear-programming implementations write separate outputs. The global model maximises total cost reduction across all eligible release-to-receiver assignments subject to release limits, receiver headroom, deadlines and local-day boundaries. Its flexibility, deadline and receiving-capacity parameters are analyst-selected. Run `python src/analysis/data_centre_operational_flexibility_optimised.py` to generate `outputs/tables/data_centre_operational_flexibility_optimised.csv`.
+The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational schedulers use published day-ahead prices, assumed available before the delivery day. The separate forecast evaluation is a one-step-ahead benchmark and is not used by the operational scheduler. The greedy and global linear-programming implementations write separate outputs. The global model maximises modelled day-ahead price-exposure reduction across eligible release-to-receiver assignments subject to release limits, receiver headroom, deadlines and local-day boundaries. Its flexibility, deadline and receiving-capacity parameters are analyst-selected. The moderate profile with 10% flexible share, 10% receiving headroom and a four-hour deadline is the presentation reference scenario, not an empirically calibrated German operating point. Run `python src/analysis/data_centre_operational_flexibility_optimised.py` to generate `outputs/tables/data_centre_operational_flexibility_optimised.csv`.
 
 ## References and source links
 
