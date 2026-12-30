@@ -47,6 +47,28 @@ A forecast with lower MAE or RMSE may still produce a worse schedule if its erro
 
 The perfect-information result should be lower-bound cost exposure under the model constraints, because it selects assignments with knowledge of realised prices. Forecast-driven strategies cannot be expected to match it.
 
+## Operating-constraint sensitivity analysis
+
+The follow-on experiment evaluates all five scheduling strategies over a 64-scenario operating grid:
+
+- flexible workload share: 5%, 10%, 20%, 30% of baseline hourly load;
+- receiver headroom: 5%, 10%, 20%, 30% above the baseline profile;
+- maximum workload delay: 2, 4, 8, 12 hours;
+- diurnal profile: moderate;
+- evaluation year: 2025.
+
+This produces 320 strategy-scenario observations. For each combination, schedules are selected using the relevant forecast vector and evaluated using realised prices. The published-price strategy remains an ex-post perfect-information benchmark.
+
+The output includes realised weighted price, percentage and euro cost-exposure reduction against no shifting, peak hourly load, requested and scheduled energy, the share of requested energy scheduled, and the number of eligible release hours.
+
+Run:
+
+`python src/analysis/forecast_driven_scheduling_sensitivity.py`
+
+Output: `outputs/tables/forecast_driven_scheduling_sensitivity_2025.csv`.
+
+The grid is designed to test whether relative strategy performance is robust to operating constraints. It does not calibrate those constraints to observed data-centre operations.
+
 ## Limitations
 
-This is a single reference-scenario comparison, not a full sensitivity analysis. Workloads are divisible and aggregated; tasks, service-level requirements, cooling, storage, local network constraints, and price feedback are not represented. The synthetic hourly demand profile and flexibility parameters are analyst-selected. Results are not observed facility operations.
+Workloads are divisible and aggregated; tasks, service-level requirements, cooling, storage, local network constraints, and price feedback are not represented. The synthetic hourly demand profile and flexibility parameters are analyst-selected. Results are not observed facility operations.
