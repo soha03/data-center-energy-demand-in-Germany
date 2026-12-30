@@ -30,8 +30,10 @@ class OperationalFlexibilityTests(unittest.TestCase):
         base = [100.0] * 6
         loads, _, moved, _ = schedule(rows, base, 0.5, 0.5, 2)
         self.assertGreater(moved, 0)
-        self.assertGreater(loads[2], base[2])
-        self.assertGreater(loads[3], base[3])
+        self.assertAlmostEqual(sum(loads), sum(base))
+        self.assertTrue(any(loads[i] > base[i] for i in range(1, len(base))))
+        self.assertTrue(all(load <= base[i] * 1.5 + 1e-8
+                            for i, load in enumerate(loads)))
 
     def test_zero_headroom_prevents_deferral(self):
         loads, requested, moved, _ = schedule(
