@@ -15,7 +15,6 @@ PATTERNS={"flat":{"night":1.0,"shoulder":1.0,"day":1.0},
 FLEX=(0.05,0.10,0.20,0.30)
 HEADROOM=(0.05,0.10,0.20,0.30)
 DEADLINES=(2,4,8,12)
-LOOKBACK_DAYS=7
 
 def read_rows():
     if not INPUT.exists(): raise FileNotFoundError(f"Missing {INPUT}; retrieve SMARD data first.")
@@ -56,7 +55,7 @@ def schedule(rows,base,flex_share,headroom_pct,deadline_hours):
         covered+=1; requested+=job
         candidates.sort(key=lambda item:(item[1],item[0]))
         remaining=job
-        for target,_forecast in candidates:
+        for target,_known_price in candidates:
             room=max(0.0,base[target]*headroom_pct-additions[target])
             allocation=min(room,remaining)
             additions[target]+=allocation; remaining-=allocation
@@ -77,7 +76,7 @@ def summarise(rows,loads,requested,moved,year,pattern,flex,cap,deadline,covered)
       "energy_share_top_decile_price_hours_pct":top,"requested_deferrable_energy_mwh":requested,
       "actually_deferred_energy_mwh":moved,
       "share_of_requested_deferrable_energy_scheduled_pct":100*moved/requested if requested else 0,
-      "hours_with_valid_past_price_forecast":covered,
+      "hours_with_eligible_future_delivery_hours":covered,
       "scheduling_information":"published day-ahead prices for the delivery day; assumed known before delivery starts",
       "status":"analyst scenario; not observed data-centre load"}
 
