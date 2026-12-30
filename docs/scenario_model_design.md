@@ -35,26 +35,64 @@ The report's model uses hardware sales, equipment lifetimes and electricity cons
 
 ## 3. Proposed model structure
 
-The preferred model is a bottom-up annual demand decomposition, subject to availability of defensible input data:
+Two alternative formulations are possible. They must not be mixed without a clear mapping between their inputs.
 
-E_facility,t = C_IT,t × u_t × p_IT,t × H_t × PUE_t
+### 3.1 Equipment-stock formulation
+
+If equipment counts and annual-average power by equipment class and age are available:
+
+\[
+E_{IT,t} = \sum_{k}\sum_{a} N_{k,a,t}\,P^{avg}_{k,a,t}\,H_t
+\]
 
 where:
+- \(k\): equipment class (server, storage, network, etc.);
+- \(a\): equipment age or vintage;
+- \(N_{k,a,t}\): number of units of class \(k\) and age \(a\) operating in year \(t\);
+- \(P^{avg}_{k,a,t}\): annual-average power per unit in watts;
+- \(H_t\): hours in the year.
 
-- E_facility,t: annual facility electricity consumption (MWh/year);
-- C_IT,t: installed IT capacity (MW);
-- u_t: average utilisation (dimensionless);
-- p_IT,t: adjustment factor for average IT power relative to rated capacity (dimensionless; definition to be fixed from source data);
-- H_t: actual hours in year t, accounting for leap years;
-- PUE_t: power usage effectiveness.
+The result is converted from Wh to TWh. If power data are rated or maximum power rather than annual-average power, a separately documented operating-state/load-factor model is required before calculating energy.
 
-This formulation will only be implemented once the capacity and utilisation variables are defined consistently. If the available sources report equipment stock and average power per server instead of installed IT capacity, an equipment-stock formulation will be specified and documented.
+Equipment stocks can be reconstructed from shipments and survival assumptions:
+
+\[
+N_{k,a,t}=Shipments_{k,t-a}\times Survival_k(a)
+\]
+
+This cohort approach requires shipment data and defensible class-specific survival assumptions. The Borderstep 2024 paper provides a useful global server-stock method, but does not supply the German equipment-class shipment series needed to implement this equation directly.
+
+### 3.2 Installed-capacity formulation
+
+If the available input is installed maximum IT connection capacity in MW, annual IT electricity can be approximated as:
+
+\[
+E_{IT,t}=C^{max}_{IT,t}\times LF_t\times H_t
+\]
+
+where \(LF_t\) is the annual-average load factor relative to the defined maximum IT capacity. If capacity and load factor are already reported as an annual-average MW value, do not apply a second utilisation adjustment.
+
+Facility electricity is then:
+
+\[
+E_{facility,t}=E_{IT,t}\times PUE_t
+\]
+
+PUE applies to the complete IT load, not to the server component alone. The capacity-based equation should only be used if the capacity measure and load factor refer to the same population and boundary.
+
+### 3.3 Avoiding double counting
+
+The previous draft used separate utilisation and power-adjustment factors without a sufficiently clear distinction. That risks applying two adjustments to the same rated-to-average power conversion. The revised design uses one load factor unless the two factors are explicitly defined as independent and empirically supported.
+
+The equipment-stock and capacity formulations are alternative ways to estimate IT energy. They should be cross-checked where possible, not added together.
 
 A simpler growth-rate model may be used as a transparent sensitivity benchmark:
 
-E_t = E_(t-1) × (1 + g_s)
+\[
+E_t = E_{t-1}\times(1+g_s)
+\]
 
-where g_s is the annual growth assumption for scenario s. The growth rates will be selected from published evidence or labelled explicitly as analyst-selected sensitivity parameters. They will not be fitted to the three Eurostat observations.
+where \(g_s\) is the annual growth assumption for scenario \(s\). The growth rates will be selected from published evidence or labelled explicitly as analyst-selected sensitivity parameters. They will not be fitted to the three Eurostat observations.
 
 ## 4. Scenario definitions
 
@@ -67,9 +105,9 @@ The project will initially consider three conditional scenarios:
 Each scenario must specify, for every year:
 
 - Capacity or equipment-stock assumption.
-- Utilisation assumption.
-- IT equipment efficiency assumption.
-- PUE / facility overhead assumption.
+- One clearly defined annual-average load factor, if using installed capacity.
+- IT equipment power or efficiency assumption, if using equipment stocks.
+- PUE / facility overhead assumption, applied to complete IT energy.
 - Workload composition assumption, if quantified.
 - Evidence source and page/table reference.
 - Whether the value is observed, reported, estimated or analyst-selected.
@@ -98,6 +136,7 @@ SMARD grid load and generation data will be used as system context. They do not 
 
 1. Verify Eurostat units and category definitions.
 2. Extract the Borderstep model inputs, definitions and relevant tables from the BMWK report. The 443 W average server-power figure is not yet defined sufficiently to support annual-energy calculations; see [server power interpretation audit](data_audit/server_power_interpretation.md).
+3. Review the [Borderstep 2024 server-stock paper](literature/borderstep_server_stock_2024.md), which documents shipment-based stock estimation and useful-life uncertainty.
 3. Identify the report's underlying references and assess their accessibility.
 4. Build a parameter register with units, definitions, source references and evidence status. Do not treat rated, maximum, operational and annual-average power as interchangeable.
 5. Choose a consistent model formulation based on available inputs.
