@@ -1,7 +1,7 @@
-"""Deadline-constrained workload shifting using past-only price forecasts."""
+"""Day-ahead workload shifting using published delivery-day prices."""
 from __future__ import annotations
 import csv, math
-from collections import defaultdict, deque
+from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -29,22 +29,6 @@ def read_rows():
                              "year":stamp.year,"hour":stamp.hour,"price":price})
     return rows
 
-def forecast_by_hour_at_release(rows,lookback_days=LOOKBACK_DAYS):
-    """Snapshot same-hour price forecasts using only information available at each release."""
-    history=defaultdict(deque)
-    forecasts=[]
-    for row in rows:
-        forecasts.append({
-            hour: sum(values)/len(values)
-            for hour,values in history.items()
-            if len(values)==lookback_days
-        })
-        prior=history[row["hour"]]
-        prior.append(row["price"])
-        if len(prior)>lookback_days:
-            prior.popleft()
-    return forecasts
-
 def make_profile(rows,pattern,annual_twh):
     weights=[]
     for r in rows:
@@ -55,10 +39,10 @@ def make_profile(rows,pattern,annual_twh):
     target=annual_twh*1_000_000
     return [w*target/total for w in weights]
 
-def schedule(rows,base,forecasts_by_hour,flex_share,headroom_pct,deadline_hours):
-    """Schedule jobs using target-hour forecasts frozen at each job's release time."""
+def schedule(rows,base,flex_share,headroom_pct,deadline_hours):
+    """Schedule jobs using published day-ahead prices known before delivery."""
     n=len(rows)
-    if not(len(base)==len(forecasts_by_hour)==n): raise ValueError("Input lengths differ")
+    if len(base)!=n: raise ValueError("Input lengths differ")
     if not 0<=flex_share<=1 or headroom_pct<0 or deadline_hours<0: raise ValueError("Invalid parameter")
     additions=[0.0]*n; result=list(base); requested=moved=0.0; covered=0
     for release in range(n):
@@ -67,8 +51,7 @@ def schedule(rows,base,forecasts_by_hour,flex_share,headroom_pct,deadline_hours)
         candidates=[]; end=min(n-1,release+deadline_hours)
         for target in range(release+1,end+1):
             if rows[target]["date"]!=rows[release]["date"]: break
-            target_forecast=forecasts_by_hour[release].get(rows[target]["hour"])
-            if target_forecast is not None: candidates.append((target,target_forecast))
+            candidates.append((target,rows[target]["price"]))
         if not candidates: continue
         covered+=1; requested+=job
         candidates.sort(key=lambda item:(item[1],item[0]))
@@ -95,7 +78,7 @@ def summarise(rows,loads,requested,moved,year,pattern,flex,cap,deadline,covered)
       "actually_deferred_energy_mwh":moved,
       "share_of_requested_deferrable_energy_scheduled_pct":100*moved/requested if requested else 0,
       "hours_with_valid_past_price_forecast":covered,
-      "forecast":"trailing 7-day same-local-hour mean; past observations only",
+      "scheduling_information":"published day-ahead prices for the delivery day; assumed known before delivery starts",
       "status":"analyst scenario; not observed data-centre load"}
 
 def run(rows):
@@ -104,13 +87,12 @@ def run(rows):
     out=[]
     for year,yr in sorted(by_year.items()):
         if year not in ANNUAL_DEMAND_TWH: continue
-        forecasts=forecast_by_hour_at_release(yr)
         for name,pattern in PATTERNS.items():
             base=make_profile(yr,pattern,ANNUAL_DEMAND_TWH[year])
             for flex in FLEX:
                 for cap in HEADROOM:
                     for deadline in DEADLINES:
-                        loads,req,moved,covered=schedule(yr,base,forecasts,flex,cap,deadline)
+                        loads,req,moved,covered=schedule(yr,base,flex,cap,deadline)
                         out.append(summarise(yr,loads,req,moved,year,name,flex,cap,deadline,covered))
     return out
 
@@ -121,6 +103,6 @@ def main():
         writer=csv.DictWriter(f,fieldnames=list(output[0])); writer.writeheader(); writer.writerows(output)
     print(f"Generated {len(output)} operational scenarios from {len(rows)} hours.")
     print(f"Output: {path}")
-    print("Target-hour forecasts are frozen at each job release using past observations only.")
+    print("Scheduling uses published day-ahead prices assumed available before the delivery day.")
 
 if __name__=="__main__": main()
