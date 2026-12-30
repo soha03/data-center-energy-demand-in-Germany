@@ -1,0 +1,4 @@
+year,component,energy_twh,population,source,source_location,evidence_status
+2022,total_facility,17.9,data_centres_and_small_it_installations,Hintemann and Hinterholzer 2023,opening summary,reported_rounded
+2022,it_components,11.8,data_centres_and_small_it_installations,Hintemann and Hinterholzer 2023,opening summary,reported_rounded
+2022,facility_infrastructure,6.1,data_centres_and_small_it_installations,Hintemann and Hinterholzer 2023,opening summary,reported_rounded
