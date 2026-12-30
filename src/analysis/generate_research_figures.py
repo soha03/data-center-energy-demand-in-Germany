@@ -135,7 +135,7 @@ def plot_price_correlations() -> None:
     ax.legend(loc="lower right", ncol=len(years), handletextpad=0.4,
               columnspacing=1.2)
     format_axes(ax, "none")
-    add_source(fig, "Source: SMARD, 2024–2025; author's calculations. Descriptive correlations, not causal estimates.")
+    add_source(fig, "Source: SMARD, 2024–2025; author's calculations.")
     save(fig, "01_hourly_price_correlations.png")
 
 
