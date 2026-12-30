@@ -32,12 +32,12 @@ BERLIN = ZoneInfo("Europe/Berlin")
 CHUNK_LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000
 
 SERIES = {
-    "grid_load": {"filter": "410", "region": "DE", "description": "Total grid load"},
-    "wind_offshore": {"filter": "1225", "region": "DE", "description": "Wind generation, offshore"},
-    "wind_onshore": {"filter": "4067", "region": "DE", "description": "Wind generation, onshore"},
-    "solar": {"filter": "4068", "region": "DE", "description": "Photovoltaic generation"},
-    "residual_load": {"filter": "4359", "region": "DE", "description": "Published residual load"},
-    "day_ahead_price": {"filter": "4169", "region": "DE-LU", "description": "Day-ahead market price"},
+    "grid_load": {"filter": "410", "region": "DE", "description": "Total grid load", "unit": "MWh"},
+    "wind_offshore": {"filter": "1225", "region": "DE", "description": "Wind generation, offshore", "unit": "MWh"},
+    "wind_onshore": {"filter": "4067", "region": "DE", "description": "Wind generation, onshore", "unit": "MWh"},
+    "solar": {"filter": "4068", "region": "DE", "description": "Photovoltaic generation", "unit": "MWh"},
+    "residual_load": {"filter": "4359", "region": "DE", "description": "Published residual load", "unit": "MWh"},
+    "day_ahead_price": {"filter": "4169", "region": "DE-LU", "description": "Day-ahead market price", "unit": "EUR/MWh"},
 }
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -176,18 +176,18 @@ def retrieve_series(
             f"SMARD returned zero observations for {name} in the requested period"
         )
 
-    units = sorted({
-        str(meta.get("unit"))
-        for chunk in chunk_meta
-        for meta in [chunk["meta_data"]]
-        if isinstance(meta, dict) and meta.get("unit") is not None
-    })
+    # SMARD chart-data chunks omit units from meta_data. Units are defined
+    # by the documented filter: consumption/generation series are MWh per
+    # interval; wholesale price series are EUR/MWh.
+    unit = config["unit"]
     return observations, {
         "filter": filter_id,
         "region": region,
         "resolution": RESOLUTION,
         "description": config["description"],
-        "unit_values_in_source_metadata": units,
+        "unit": unit,
+        "unit_basis": "SMARD filter definition; chunk meta_data does not contain unit", 
+        "unit_values_in_source_metadata": [unit],
         "index_url": index_url,
         "chunks": chunk_meta,
         "retrieved_observations": len(observations),
