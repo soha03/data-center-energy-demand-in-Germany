@@ -43,3 +43,11 @@ def test_2024_leap_year_server_energy_arithmetic():
     # Conditional arithmetic only: assumes 443 W is annual-average power.
     # This test validates unit conversion, not the source interpretation.
     assert server_it_energy_twh(2_400_000, 443, 2024) == pytest.approx(9.3391488)
+
+
+def test_server_diagnostic_does_not_apply_facility_pue_to_server_only_energy():
+    from src.scenarios.equipment_model import server_energy_diagnostic
+
+    result = server_energy_diagnostic(2_400_000, 443, 2024)
+    assert result["server_it_energy_twh"] == pytest.approx(9.3391488)
+    assert "server_facility_energy_twh" not in result
