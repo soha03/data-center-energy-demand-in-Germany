@@ -15,7 +15,7 @@ from __future__ import annotations
 import csv
 import math
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from statistics import mean, pstdev
 
@@ -77,7 +77,8 @@ def build_daily_samples(rows: list[dict]) -> list[dict]:
 
     for target_date in sorted(by_date):
         # Features for every hour of D are frozen before D's prices are added.
-        prev_day = daily_history[-24:]
+        previous_date = target_date - timedelta(days=1)
+        prev_day = [row["price"] for row in by_date.get(previous_date, [])]
         if len(prev_day) >= 20:
             prev_day_mean = _mean(prev_day)
             prev_day_std = pstdev(prev_day)
@@ -90,7 +91,11 @@ def build_daily_samples(rows: list[dict]) -> list[dict]:
             same_hour = history_by_hour[row["hour"]]
             if len(same_hour) < 14 or len(daily_history) < 7 or prev_day_mean is None:
                 continue
-            last_seven_days = daily_history[-168:]
+            last_seven_days = [
+                prior["price"]
+                for offset in range(7, 0, -1)
+                for prior in by_date.get(target_date - timedelta(days=offset), [])
+            ]
             if len(last_seven_days) < 140:
                 continue
             hour_angle = 2 * math.pi * row["hour"] / 24
