@@ -64,22 +64,24 @@ Annual demand estimates are allocated over the SMARD hourly calendar using flat,
 
 The moderate profile is the reference presentation case. Flat and pronounced profiles remain sensitivity cases. This choice is a modelling convention for a transparent central comparison, not a claim that the moderate profile has been measured in Germany.
 
-### 3. Price forecasting benchmarks
+### 3. Day-ahead price forecasting
 
-Three past-only benchmarks are compared: previous observed hour (hourly persistence), previous calendar day at the same local hour, and the trailing mean of the seven most recent observations at the same local hour.
+The first benchmark evaluation compared hourly persistence, previous-day same-hour and trailing same-hour means. Hourly persistence performed best in the one-step-ahead comparison, but it was not a 24-hour day-ahead forecast.
 
-| Year | Benchmark | MAE (€/MWh) | RMSE (€/MWh) |
-|---|---|---:|---:|
-| 2024 | Hourly persistence | 11.90 | 21.31 |
-| 2024 | Previous-day same hour | 27.86 | 44.36 |
-| 2024 | Trailing same-hour mean | 27.97 | 44.26 |
-| 2025 | Hourly persistence | 13.23 | 22.14 |
-| 2025 | Previous-day same hour | 25.96 | 40.45 |
-| 2025 | Trailing same-hour mean | 26.77 | 38.45 |
+A separate rolling-origin experiment was then designed to forecast all delivery-day hours using information assumed available at 11:00 on D-1, before the day-ahead auction closes. Features use historical prices from earlier delivery days and calendar variables only. Models are re-estimated monthly, with 2024 as the initial training period and 2025 as the out-of-sample year.
 
-Hourly persistence is the best of these three benchmarks on both MAE and RMSE. This is a legitimate and useful one-step-ahead benchmark result. It should not be described as a 24-hour day-ahead forecast: the evaluation predicts each hour from the latest observed hour and scores the resulting one-step sequence. The forecast evaluation is separate from the operational workload scheduler.
+The user's local run produced 8,760 hourly forecasts for 2025:
 
-The operational scheduler instead assumes that the published delivery-day day-ahead price vector is available before the delivery day begins. The two information sets must not be conflated.
+| Model | MAE (€/MWh) | RMSE (€/MWh) |
+|---|---:|---:|
+| Previous same hour | 25.964 | 40.447 |
+| Trailing same-hour mean | 26.767 | 38.450 |
+| Ridge regression | 23.580 | 33.921 |
+| Histogram gradient boosting | 22.970 | 34.086 |
+
+Gradient boosting has the lowest MAE; Ridge has the lowest RMSE. Relative to the best historical benchmark on each metric, the reductions are approximately 11.5% and 11.8%, respectively. These are point-forecast results. Monthly and highest-price-decile diagnostics are generated separately to check whether the improvements persist across seasons and during expensive hours.
+
+The forecasts use lagged prices and calendar features, not weather forecasts, renewable-generation forecasts or load forecasts. The results are therefore a baseline ML experiment rather than a production-grade market forecast.
 
 ### 4. Workload flexibility optimisation
 
@@ -132,7 +134,7 @@ The project does not establish that data centres caused the observed price patte
 - The hourly demand profiles are constructed scenarios.
 - Flexibility shares, deadlines and receiving headroom are analyst-selected, not German operator measurements.
 - The aggregate LP treats jobs as divisible and does not model workload heterogeneity, job dependencies, service-level penalties, cooling, storage, network location or price feedback.
-- The forecast comparison is one-step-ahead and does not establish 24-hour day-ahead forecast skill.
+- The ML forecast experiment uses a pre-auction information set and evaluates all 8,760 delivery hours in 2025, but its features are limited to historical prices and calendar variables. The monthly and high-price-hour diagnostics and forecast-driven scheduling experiment should be examined before making claims about operational value.
 - The sample covers two years. Results may not generalise to other market regimes.
 
 ## Reproducibility
@@ -150,6 +152,8 @@ python src/analysis/hourly_system_diagnostics.py
 python src/analysis/data_centre_hourly_profiles.py
 python src/analysis/data_centre_profile_sensitivity.py
 python src/analysis/day_ahead_price_forecast_evaluation.py
+python src/analysis/day_ahead_price_ml_forecasting.py
+python src/analysis/forecast_driven_workload_scheduling.py
 python src/analysis/data_centre_operational_flexibility_optimised.py
 python -m pytest -q
 ```
@@ -158,6 +162,6 @@ The SMARD processed panel and generated output tables are excluded from version 
 
 ## Overall conclusion
 
-This project provides a reproducible exploratory assessment of German data-centre demand in the context of observed electricity-system conditions. Its strongest elements are the validated SMARD workflow, transparent annual-demand comparison, descriptive hourly price and residual-load analysis, forecast benchmark evaluation and constrained workload-shifting scenarios.
+This project provides a reproducible exploratory assessment of German data-centre demand in the context of observed electricity-system conditions. Its strongest elements are the validated SMARD workflow, transparent annual-demand comparison, descriptive hourly price and residual-load analysis, forecast benchmark evaluation, a rolling-origin ML price forecast and a forecast-driven workload-scheduling experiment.
 
 The flexibility results should be read as conditional scenario analysis rather than measured operational potential. Within that scope, the project demonstrates a coherent application of energy-market data analysis, time-series benchmarking, scenario construction and linear optimisation.
