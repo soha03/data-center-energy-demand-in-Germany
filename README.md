@@ -85,6 +85,8 @@ The resulting modelled demand profiles can then be compared with SMARD system da
 
 ### 5. Flexibility analysis
 
+The initial evidence review is documented in [Empirical evidence on data-centre workload flexibility](docs/research/workload_flexibility_evidence.md). It distinguishes trace-based evidence on eligible GPU workloads from total facility electricity demand and identifies the remaining German calibration gaps.
+
 A later extension may formulate a constrained workload-shifting problem. Its feasibility will depend on evidence about the share of workloads that can be shifted, delay tolerances, energy requirements and operational constraints.
 
 Any optimisation model will state its objective function, constraints, units and assumptions. Results should be interpreted as conditional model outcomes.
