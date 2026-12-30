@@ -50,9 +50,13 @@ def schedule(rows,base,flex_share,headroom_pct,deadline_hours):
         candidates=[]; end=min(n-1,release+deadline_hours)
         for target in range(release+1,end+1):
             if rows[target]["date"]!=rows[release]["date"]: break
-            candidates.append((target,rows[target]["price"]))
+            target_price = rows[target]["price"]
+            # Never defer work into an hour with an equal or higher price.
+            if target_price < rows[release]["price"]:
+                candidates.append((target, target_price))
         if not candidates: continue
-        covered+=1; requested+=job
+        covered += 1
+        requested += job
         candidates.sort(key=lambda item:(item[1],item[0]))
         remaining=job
         for target,_known_price in candidates:
