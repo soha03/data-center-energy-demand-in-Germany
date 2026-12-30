@@ -142,6 +142,7 @@ The 2022 aggregate Borderstep balance is recorded as 17.9 TWh total, 11.8 TWh fo
 
 Key audit documents:
 - [Borderstep 2023 methodology review](docs/data_audit/borderstep_2023_methodology_review.md)
+- [Borderstep 2024 server-stock paper review](docs/literature/borderstep_server_stock_2024.md)
 - [Server-power interpretation audit](docs/data_audit/server_power_interpretation.md)
 - [2022 reference energy balance](data/reference/borderstep_2022_energy_balance.csv)
 
