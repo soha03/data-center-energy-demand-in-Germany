@@ -81,7 +81,7 @@ The user's local run produced 8,760 hourly forecasts for 2025:
 
 Gradient boosting has the lowest MAE; Ridge has the lowest RMSE. Relative to the best historical benchmark on each metric, the reductions are approximately 11.5% and 11.8%, respectively. These are point-forecast results. Monthly and highest-price-decile diagnostics are generated separately to check whether the improvements persist across seasons and during expensive hours.
 
-The forecasts use lagged prices and calendar features, not weather forecasts, renewable-generation forecasts or load forecasts. The results are therefore a baseline ML experiment rather than a production-grade market forecast.
+The forecasts use lagged prices and calendar features, not weather forecasts, renewable-generation forecasts or load forecasts. The results are therefore a baseline ML experiment rather than a production-grade market forecast. A separate forecast-driven scheduling experiment evaluates whether these forecast improvements translate into operational value.
 
 ### 4. Workload flexibility optimisation
 
@@ -104,6 +104,20 @@ The best price-exposure scenario in 2024 was the flat profile with 30% flexible 
 These are upper-end scenario results under generous flexibility and headroom assumptions. They are not the central case and should not be presented as expected savings. The model assumes divisible workloads, perfect knowledge of published day-ahead prices before delivery and fixed prices that do not respond to shifted demand.
 
 The eligible deferrable-energy denominator includes flexible release-hour demand only for hours with at least one cheaper eligible future receiving hour. It is not total flexible demand. The reported scheduled share is conditional on price and deadline eligibility.
+
+### 5. Forecast-driven workload scheduling and sensitivity
+
+The forecast-driven scheduler chooses workload assignments using each forecast price vector and evaluates the resulting load against realised 2025 day-ahead prices. The reference case uses a moderate diurnal profile, 10% flexible share, 10% receiver headroom and a four-hour maximum delay. At this setting, Ridge achieved a realised load-weighted price of €87.549/MWh and a 1.695% modelled reduction relative to the €89.059/MWh no-shift baseline. The trailing same-hour mean achieved 1.685%, histogram gradient boosting 1.677%, and the previous-same-hour benchmark 1.597%. The ex-post published-price perfect-information benchmark achieved 1.812%; it is not implementable because it uses realised prices to select the schedule.
+
+The sensitivity experiment evaluates all five strategies across 64 combinations of flexible workload share (5–30%), receiver headroom (5–30%) and maximum delay (2–12 hours), producing 320 observations. Across the 64 operating combinations, Ridge delivered the lowest realised weighted price among the four implementable forecast strategies in 61; histogram gradient boosting did so in three. The mean weighted prices across all combinations were €87.093/MWh for Ridge, €87.107/MWh for the trailing same-hour mean, €87.120/MWh for histogram gradient boosting, and €87.215/MWh for previous same hour. The perfect-information benchmark averaged €86.948/MWh.
+
+The average gap between the best forecast-driven strategy in each operating combination and the perfect-information benchmark was €0.145/MWh (maximum €0.376/MWh). This is an ex-post comparison and does not imply that the forecast strategies can access the perfect-information schedule.
+
+Average modelled cost-exposure reductions across the four forecast strategies increased from 1.06% at 5% flexible share to 3.15% at 30% flexible share; from 1.07% at 5% receiver headroom to 3.13% at 30% headroom; and from 1.31% at a two-hour delay to 2.71% at a 12-hour delay. These are averages over the other grid dimensions, not causal effects. The smaller gain between eight and twelve hours suggests diminishing additional value from longer deadlines within this tested range.
+
+At the most permissive tested setting (30% flexibility, 30% headroom, 12-hour delay), Ridge achieved €83.403/MWh, a 6.35% modelled reduction against no shifting, and a 3,406 MW peak. The perfect-information benchmark achieved €83.031/MWh and a 6.77% reduction at the same setting. This is a high-flexibility scenario, not an expected or measured saving.
+
+The sensitivity results suggest that the operating constraints have a larger effect on the magnitude of modelled price-exposure reduction than the choice among the four forecast models. More flexibility and receiving headroom improve the price metric but can concentrate demand in receiving hours, so peak load must be considered alongside price exposure. The full design and interpretation are in [the forecast-driven workload scheduling note](../modeling/forecast_driven_workload_scheduling.md).
 
 ## Reference scenario and sensitivity design
 
@@ -134,7 +148,7 @@ The project does not establish that data centres caused the observed price patte
 - The hourly demand profiles are constructed scenarios.
 - Flexibility shares, deadlines and receiving headroom are analyst-selected, not German operator measurements.
 - The aggregate LP treats jobs as divisible and does not model workload heterogeneity, job dependencies, service-level penalties, cooling, storage, network location or price feedback.
-- The ML forecast experiment uses a pre-auction information set and evaluates all 8,760 delivery hours in 2025, but its features are limited to historical prices and calendar variables. The monthly and high-price-hour diagnostics and forecast-driven scheduling experiment should be examined before making claims about operational value.
+- The ML forecast experiment uses a pre-auction information set and evaluates all 8,760 delivery hours in 2025, but its features are limited to historical prices and calendar variables. Forecast-driven scheduling is evaluated across one reference case and a 64-combination operating grid; results remain conditional on synthetic profiles and analyst-selected flexibility parameters.
 - The sample covers two years. Results may not generalise to other market regimes.
 
 ## Reproducibility
@@ -154,6 +168,7 @@ python src/analysis/data_centre_profile_sensitivity.py
 python src/analysis/day_ahead_price_forecast_evaluation.py
 python src/analysis/day_ahead_price_ml_forecasting.py
 python src/analysis/forecast_driven_workload_scheduling.py
+python src/analysis/forecast_driven_scheduling_sensitivity.py
 python src/analysis/data_centre_operational_flexibility_optimised.py
 python -m pytest -q
 ```
