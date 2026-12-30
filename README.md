@@ -138,7 +138,7 @@ Completed modelling components:
 - [x] Hourly price, residual-load and renewable-generation diagnostics.
 - [x] Flat and diurnal hourly data-centre demand profiles, with sensitivity analysis.
 - [x] Capacity-constrained daily flexibility scenarios.
-- [x] Operational scheduling prototype with finite workload deadlines, receiving-hour power limits and release-time forecast snapshots that exclude future information.\n- [x] Forecast evaluation code comparing hourly persistence, previous-day same-hour and trailing same-hour mean benchmarks.
+- [x] Operational day-ahead scheduling prototype with finite workload deadlines and receiving-hour power limits, using published delivery-day prices available before delivery.\n- [x] Forecast evaluation code comparing hourly persistence, previous-day same-hour and trailing same-hour mean benchmarks.
 
 Remaining research tasks:
 - [ ] Strengthen the data-centre demand baseline and reconcile source boundaries.
@@ -155,7 +155,7 @@ Key audit documents:
 - [Server-power interpretation audit](docs/data_audit/server_power_interpretation.md)
 - [2022 reference energy balance](data/reference/borderstep_2022_energy_balance.csv)
 
-The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational scheduler uses price forecasts frozen at each job's release time; this avoids using future observations when ranking receiving hours. Its flexibility, deadline and receiving-capacity parameters are analyst-selected. The committed operational scenario output from the earlier scheduler version must be regenerated before interpretation.
+The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational scheduler uses published day-ahead prices, assumed available before the delivery day. Its flexibility, deadline and receiving-capacity parameters are analyst-selected. The operational scenario output must be regenerated after the move from forecast-based scheduling to day-ahead scheduling.
 
 ## References and source links
 
