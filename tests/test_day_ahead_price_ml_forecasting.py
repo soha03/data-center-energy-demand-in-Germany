@@ -1,7 +1,9 @@
 import unittest
 from datetime import datetime, timedelta
 
-from src.analysis.day_ahead_price_ml_forecasting import (\n    build_daily_samples, diagnostics_by_month_and_spikes\n)
+from src.analysis.day_ahead_price_ml_forecasting import (
+    build_daily_samples, diagnostics_by_month_and_spikes
+)
 
 
 class DayAheadMLForecastTests(unittest.TestCase):
