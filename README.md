@@ -193,7 +193,7 @@ python src/analysis/forecast_driven_scheduling_sensitivity.py
 
 The forecasting script writes full-year, monthly and high-price-hour diagnostics. The reference scheduling script compares four forecast-driven schedules against a published-price perfect-information benchmark. The sensitivity script evaluates all five strategies over the operating-constraint grid using realised 2025 prices.
 
-Generate the five reproducible research figures after running the corresponding analysis scripts:
+Generate five reproducible, institutional report-style figures after running the corresponding analysis scripts. The design uses a restrained palette, white backgrounds, direct labels, light gridlines and source notes:
 
 `python src/analysis/generate_research_figures.py`
 
