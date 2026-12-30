@@ -72,6 +72,9 @@ def optimise_schedule(rows, base, flex_share, headroom_pct, deadline_hours):
         raise ValueError("Input lengths differ")
     if not 0 <= flex_share <= 1 or headroom_pct < 0 or deadline_hours < 0:
         raise ValueError("Invalid parameter")
+    # With no flexible workload or receiving capacity, no jobs can be scheduled.
+    if flex_share == 0 or headroom_pct == 0 or deadline_hours == 0:
+        return list(base), 0.0, 0.0, 0
 
     edges = []
     for release in range(n):
