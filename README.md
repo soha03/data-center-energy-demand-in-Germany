@@ -144,7 +144,7 @@ Remaining research tasks:
 - [ ] Strengthen the data-centre demand baseline and reconcile source boundaries.
 - [ ] Validate the hourly profile assumptions against facility-level or workload-level evidence.
 - [ ] Run and interpret the forecast benchmark evaluation on the full SMARD hourly panel.
-- [ ] Calibrate operational flexibility, deadline and power-cap parameters using empirical evidence.
+- [ ] Calibrate operational flexibility, deadline and power-cap parameters using empirical evidence.\n- [ ] Compare global optimisation with the sequential greedy scheduler on regenerated data and assess sensitivity to the objective and constraints.
 - [ ] Add spatial/network constraints if sufficiently documented regional data become available.
 
 The 2022 aggregate Borderstep balance is recorded as 17.9 TWh total, 11.8 TWh for IT components and 6.1 TWh for facility infrastructure. These are source-reported estimates, not measurements collected by this project. The server-only calculation is not a calibrated estimate and must not be used as one.
@@ -155,7 +155,7 @@ Key audit documents:
 - [Server-power interpretation audit](docs/data_audit/server_power_interpretation.md)
 - [2022 reference energy balance](data/reference/borderstep_2022_energy_balance.csv)
 
-The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational scheduler uses published day-ahead prices, assumed available before the delivery day. Its flexibility, deadline and receiving-capacity parameters are analyst-selected. The operational scenario output must be regenerated after the move from forecast-based scheduling to day-ahead scheduling.
+The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational schedulers use published day-ahead prices, assumed available before the delivery day. The greedy and global linear-programming implementations write separate outputs. The global model maximises total cost reduction across all eligible release-to-receiver assignments subject to release limits, receiver headroom, deadlines and local-day boundaries. Its flexibility, deadline and receiving-capacity parameters are analyst-selected. Run `python src/analysis/data_centre_operational_flexibility_optimised.py` to generate `outputs/tables/data_centre_operational_flexibility_optimised.csv`.
 
 ## References and source links
 
