@@ -6,7 +6,7 @@ This project examines the electricity demand associated with data centres in Ger
 
 The empirical work will combine published estimates of data-centre electricity consumption with public electricity-system data. Scenario analysis will be used to examine plausible demand trajectories and their implications for system load, renewable generation and electricity-market conditions.
 
-The repository now contains validated 2024–2025 hourly SMARD system data workflows, historical system diagnostics, and exploratory data-centre demand and flexibility scenarios. The demand profiles and flexibility parameters remain analyst-selected; they are not observed facility-level demand. The current research phase is model validation, forecast benchmarking and empirical calibration.
+The repository contains validated 2024–2025 hourly SMARD workflows, historical system diagnostics, forecast benchmarks and exploratory demand and flexibility scenarios. Demand profiles and flexibility parameters remain analyst-selected; they are not observed facility-level demand.
 
 ## Research questions
 
@@ -87,7 +87,7 @@ The resulting modelled demand profiles can then be compared with SMARD system da
 
 The initial evidence review is documented in [Empirical evidence on data-centre workload flexibility](docs/research/workload_flexibility_evidence.md). It distinguishes trace-based evidence on eligible GPU workloads from total facility electricity demand and identifies the remaining German calibration gaps.
 
-A later extension may formulate a constrained workload-shifting problem. Its feasibility will depend on evidence about the share of workloads that can be shifted, delay tolerances, energy requirements and operational constraints.
+The repository includes a constrained workload-shifting model. Its outputs are conditional scenarios because the share of flexible workloads, delay tolerances and receiving headroom are not measured for the German data-centre fleet.
 
 Any optimisation model will state its objective function, constraints, units and assumptions. Results should be interpreted as conditional model outcomes.
 
@@ -142,13 +142,14 @@ Completed modelling components:
 - [x] Hourly price, residual-load and renewable-generation diagnostics.
 - [x] Flat and diurnal hourly data-centre demand profiles, with sensitivity analysis.
 - [x] Capacity-constrained daily flexibility scenarios.
-- [x] Operational day-ahead scheduling prototype with finite workload deadlines and receiving-hour power limits, using published delivery-day prices available before delivery.\n- [x] Forecast evaluation code comparing hourly persistence, previous-day same-hour and trailing same-hour mean benchmarks.
+- [x] Operational day-ahead scheduling prototype with finite workload deadlines and receiving-hour power limits, using published delivery-day prices available before delivery.
+- [x] Forecast evaluation code comparing hourly persistence, previous-day same-hour and trailing same-hour mean benchmarks.
 
 Remaining research tasks:
 - [ ] Strengthen the data-centre demand baseline and reconcile source boundaries.
 - [ ] Validate the hourly profile assumptions against facility-level or workload-level evidence.
-- [ ] Run and interpret the forecast benchmark evaluation on the full SMARD hourly panel.
-- [ ] Calibrate operational flexibility, deadline and power-cap parameters using empirical evidence.\n- [ ] Compare global optimisation with the sequential greedy scheduler on regenerated data and assess sensitivity to the objective and constraints.
+- [x] Run and interpret the forecast benchmark evaluation on the full SMARD hourly panel.
+- [ ] Calibrate operational flexibility, deadline and power-cap parameters using empirical evidence.\n- [x] Compare global optimisation with the sequential greedy scheduler on the same scenario grid; retain the global LP as the main optimisation benchmark.
 - [ ] Add spatial/network constraints if sufficiently documented regional data become available.
 
 The 2022 aggregate Borderstep balance is recorded as 17.9 TWh total, 11.8 TWh for IT components and 6.1 TWh for facility infrastructure. These are source-reported estimates, not measurements collected by this project. The server-only calculation is not a calibrated estimate and must not be used as one.
