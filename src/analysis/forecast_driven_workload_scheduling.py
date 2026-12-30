@@ -13,9 +13,15 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-from src.analysis.data_centre_operational_flexibility_optimised import (
-    ANNUAL_DEMAND_TWH, HEADROOM, PATTERNS, optimise_schedule, make_profile,
-)
+try:
+    from src.analysis.data_centre_operational_flexibility_optimised import (
+        ANNUAL_DEMAND_TWH, PATTERNS, optimise_schedule, make_profile,
+    )
+except ModuleNotFoundError:
+    # Support direct execution as documented on Windows and other platforms.
+    from data_centre_operational_flexibility_optimised import (
+        ANNUAL_DEMAND_TWH, PATTERNS, optimise_schedule, make_profile,
+    )
 
 ROOT = Path(__file__).resolve().parents[2]
 PREDICTIONS = ROOT / "outputs" / "tables" / "day_ahead_price_ml_predictions_2025.csv"
