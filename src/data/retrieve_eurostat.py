@@ -122,7 +122,7 @@ def ordered_dimension_codes(payload: dict[str, Any], dimension_id: str) -> list[
 
 
 def flatten_jsonstat(payload: dict[str, Any]) -> list[dict[str, Any]]:
-    """Expand JSON-stat values into labelled rows, preserving missing cells."""
+    """Expand dense or sparse JSON-stat values into labelled rows."""
     dimension_ids = payload["id"]
     sizes = payload["size"]
     codes_by_dimension = [
@@ -134,19 +134,40 @@ def flatten_jsonstat(payload: dict[str, Any]) -> list[dict[str, Any]]:
     for size in sizes:
         expected_length *= size
 
-    values = payload.get("value", [])
-    statuses = payload.get("status", [])
-    if len(values) != expected_length:
-        raise ValueError(
-            f"JSON-stat value array has {len(values)} entries; "
-            f"dimension sizes imply {expected_length}."
+    values = payload.get("value", {})
+    statuses = payload.get("status", {})
+
+    # Eurostat may encode observations as a sparse object keyed by their
+    # zero-based flat position, or as a dense list. Missing sparse keys
+    # represent unavailable observations and are retained as None.
+    if isinstance(values, dict):
+        value_at = lambda index: values.get(str(index))
+    elif isinstance(values, list):
+        if len(values) != expected_length:
+            raise ValueError(
+                f"Dense JSON-stat value array has {len(values)} entries; "
+                f"dimension sizes imply {expected_length}."
+            )
+        value_at = lambda index: values[index]
+    else:
+        raise TypeError(
+            "Unsupported JSON-stat value format: "
+            f"{type(values).__name__}"
         )
 
-    labels_by_dimension = {}
-    for dimension_id in dimension_ids:
-        labels_by_dimension[dimension_id] = dict(
-            dimension_categories(payload, dimension_id)
+    if isinstance(statuses, dict):
+        status_at = lambda index: statuses.get(str(index), "")
+    elif isinstance(statuses, list):
+        status_at = lambda index: (
+            statuses[index] if index < len(statuses) else ""
         )
+    else:
+        status_at = lambda index: ""
+
+    labels_by_dimension = {
+        dimension_id: dict(dimension_categories(payload, dimension_id))
+        for dimension_id in dimension_ids
+    }
 
     rows: list[dict[str, Any]] = []
     for coordinates in product(*[range(size) for size in sizes]):
@@ -164,10 +185,16 @@ def flatten_jsonstat(payload: dict[str, Any]) -> list[dict[str, Any]]:
                 dimension_id
             ].get(code, code)
 
-        row["value"] = values[flat]
-        row["status"] = statuses[flat] if flat < len(statuses) else ""
+        row["value"] = value_at(flat)
+        row["status"] = status_at(flat)
         rows.append(row)
 
+    logger.info(
+        "Expanded %s possible dimension combinations; %s observations "
+        "were explicitly supplied by Eurostat.",
+        expected_length,
+        len(values),
+    )
     return rows
 
 
