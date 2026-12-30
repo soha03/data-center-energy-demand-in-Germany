@@ -6,7 +6,7 @@ This project examines the electricity demand associated with data centres in Ger
 
 The empirical work will combine published estimates of data-centre electricity consumption with public electricity-system data. Scenario analysis will be used to examine plausible demand trajectories and their implications for system load, renewable generation and electricity-market conditions.
 
-The project is at the research-design and data-audit stage. Quantitative results will be added after the source definitions, coverage and methodological assumptions have been checked.
+The repository now contains validated 2024–2025 hourly SMARD system data workflows, historical system diagnostics, and exploratory data-centre demand and flexibility scenarios. The demand profiles and flexibility parameters remain analyst-selected; they are not observed facility-level demand. The current research phase is model validation, forecast benchmarking and empirical calibration.
 
 ## Research questions
 
@@ -138,12 +138,12 @@ Completed modelling components:
 - [x] Hourly price, residual-load and renewable-generation diagnostics.
 - [x] Flat and diurnal hourly data-centre demand profiles, with sensitivity analysis.
 - [x] Capacity-constrained daily flexibility scenarios.
-- [x] Operational scheduling prototype with finite workload deadlines, receiving-hour power limits and a past-only price forecast.
+- [x] Operational scheduling prototype with finite workload deadlines, receiving-hour power limits and release-time forecast snapshots that exclude future information.\n- [x] Forecast evaluation code comparing hourly persistence, previous-day same-hour and trailing same-hour mean benchmarks.
 
 Remaining research tasks:
 - [ ] Strengthen the data-centre demand baseline and reconcile source boundaries.
 - [ ] Validate the hourly profile assumptions against facility-level or workload-level evidence.
-- [ ] Evaluate forecast quality against simple benchmarks and test alternative forecast methods.
+- [ ] Run and interpret the forecast benchmark evaluation on the full SMARD hourly panel.
 - [ ] Calibrate operational flexibility, deadline and power-cap parameters using empirical evidence.
 - [ ] Add spatial/network constraints if sufficiently documented regional data become available.
 
@@ -155,7 +155,7 @@ Key audit documents:
 - [Server-power interpretation audit](docs/data_audit/server_power_interpretation.md)
 - [2022 reference energy balance](data/reference/borderstep_2022_energy_balance.csv)
 
-The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational scheduler is a prototype: its price forecast is a trailing same-hour average, and its flexibility, deadline and receiving-capacity parameters are analyst-selected. These limitations must be resolved or clearly retained in any research output.
+The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational scheduler uses price forecasts frozen at each job's release time; this avoids using future observations when ranking receiving hours. Its flexibility, deadline and receiving-capacity parameters are analyst-selected. The committed operational scenario output from the earlier scheduler version must be regenerated before interpretation.
 
 ## References and source links
 
