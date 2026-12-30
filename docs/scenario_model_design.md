@@ -97,9 +97,9 @@ SMARD grid load and generation data will be used as system context. They do not 
 ## 7. Implementation sequence
 
 1. Verify Eurostat units and category definitions.
-2. Extract the Borderstep model inputs, definitions and relevant tables from the BMWK report.
+2. Extract the Borderstep model inputs, definitions and relevant tables from the BMWK report. The 443 W average server-power figure is not yet defined sufficiently to support annual-energy calculations; see [server power interpretation audit](data_audit/server_power_interpretation.md).
 3. Identify the report's underlying references and assess their accessibility.
-4. Build a parameter register with units, definitions, source references and evidence status.
+4. Build a parameter register with units, definitions, source references and evidence status. Do not treat rated, maximum, operational and annual-average power as interchangeable.
 5. Choose a consistent model formulation based on available inputs.
 6. Set scenario parameters and justify each value.
 7. Implement calculations with unit tests and annual-energy checks.
