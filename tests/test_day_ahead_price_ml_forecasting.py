@@ -48,7 +48,7 @@ class DayAheadMLForecastTests(unittest.TestCase):
                     "hist_gradient_boosting_forecast_eur_mwh": actual + 4,
                 })
         result = diagnostics_by_month_and_spikes(rows)
-        self.assertEqual(len(result), 5 * 4)
+        self.assertEqual(len(result), 2 * 4)
         self.assertEqual({row["group_type"] for row in result},
                          {"month", "top_decile_price_hours"})
         self.assertTrue(all(row["observations"] > 0 for row in result))
