@@ -130,7 +130,7 @@ def plot_price_correlations() -> None:
     ax.set_yticks(y_positions, [label for _, label in metrics])
     ax.invert_yaxis()
     ax.set_xlim(-1.08, 1.08)
-    ax.set_xlabel("Pearson correlation with hourly day-ahead price")
+    ax.set_xlabel("Pearson correlation coefficient")
     ax.set_title("Electricity-system conditions and day-ahead prices", loc="left", pad=14)
     ax.legend(loc="lower right", ncol=len(years), handletextpad=0.4,
               columnspacing=1.2)
