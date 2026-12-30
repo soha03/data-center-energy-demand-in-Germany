@@ -240,10 +240,9 @@ def plot_scheduling_strategy_comparison() -> None:
     rows = read_csv("forecast_driven_scheduling_sensitivity_2025.csv")
     strategies = [
         ("previous_same_hour", "Previous same hour", GREY),
-        ("trailing_same_hour_mean", "Trailing mean", ORANGE),
-        ("ridge", "Ridge", BLUE),
+        ("trailing_same_hour_mean", "Trailing same-hour mean", ORANGE),
+        ("ridge", "Ridge regression", BLUE),
         ("hist_gradient_boosting", "Gradient boosting", TEAL),
-        ("published_price_perfect_information", "Perfect information*", NAVY),
     ]
     means = []
     for key, label, colour in strategies:
@@ -257,18 +256,27 @@ def plot_scheduling_strategy_comparison() -> None:
     means.sort(key=lambda item: item[1])
     fig, ax = plt.subplots(figsize=(8.8, 4.8))
     y = list(range(len(means)))
-    bars = ax.barh(y, [item[1] for item in means], color=[item[2] for item in means],
-                   height=0.62, zorder=3)
+    bars = ax.barh(
+        y,
+        [item[1] for item in means],
+        color=[item[2] for item in means],
+        height=0.62,
+        zorder=3,
+    )
     ax.set_yticks(y, [item[0] for item in means])
     ax.invert_yaxis()
     for bar, (_, value, _) in zip(bars, means):
         ax.text(value + 0.025, bar.get_y() + bar.get_height() / 2,
                 f"{value:.3f}", va="center", fontsize=8, color=DARK)
-    ax.set_xlim(86.7, max(item[1] for item in means) + 0.45)
-    ax.set_xlabel("Mean realised load-weighted price (€/MWh)")
-    ax.set_title("Realised scheduling outcomes by price strategy", loc="left", pad=14)
+    ax.set_xlim(0, max(item[1] for item in means) * 1.12)
+    ax.set_xlabel("Mean realised price (€/MWh)")
+    ax.set_title("Forecast-based scheduling strategies", loc="left", pad=14)
     format_axes(ax, "x")
-    add_source(fig, "Source: 2025 SMARD prices and modelled demand. Means across 64 operating settings. *Ex-post benchmark, not deployable.")
+    add_source(
+        fig,
+        "Source: SMARD electricity prices and author's calculations. "
+        "Averages across 64 combinations of flexibility, headroom and deadline.",
+    )
     save(fig, "05_scheduling_strategy_comparison.png")
 
 def plot_scheduling_flexibility_sensitivity() -> None:
@@ -304,7 +312,7 @@ def plot_scheduling_flexibility_sensitivity() -> None:
     ax.legend(loc="upper left", ncol=2)
     format_axes(ax)
     add_source(fig, "Source: Author's scheduling model using 2025 SMARD prices. Moderate synthetic load profile; averages over headroom and deadline settings.")
-    save(fig, "04_scheduling_flexibility_sensitivity.png")
+    save(fig, "06_scheduling_flexibility_sensitivity.png")
 
 
 def plot_scheduling_peak_tradeoff() -> None:
@@ -341,7 +349,7 @@ def plot_scheduling_peak_tradeoff() -> None:
     ax.legend(loc="upper left", ncol=2)
     format_axes(ax)
     add_source(fig, "Source: Author's scheduling model using 2025 SMARD prices. Points average over flexible-share and deadline settings at each headroom level.")
-    save(fig, "05_scheduling_price_peak_tradeoff.png")
+    save(fig, "07_scheduling_price_peak_tradeoff.png")
 
 
 def main() -> None:
