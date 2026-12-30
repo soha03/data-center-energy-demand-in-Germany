@@ -64,3 +64,30 @@ The project should therefore:
 ## Source location
 
 BMWK-commissioned report, Chapter 2, section 2.2.1, printed pages 39–41. The model description, server counts, average server power and PUE values are on page 40. The EnEfG PUE counterfactual and its capacity assumption are on page 41.
+
+
+## 6. Additional 2022 benchmark from the Borderstep 2023 report
+
+A review of *Rechenzentren 2022* adds an aggregate energy balance for 2022:
+
+| Indicator | 2022 value | Population / definition |
+|---|---:|---|
+| Total electricity | 17.9 TWh | Data centres and smaller IT installations |
+| IT components | 11.8 TWh | Servers, storage and network |
+| Facility infrastructure | 6.1 TWh | Cooling, UPS and other infrastructure |
+| Average PUE | 1.52 | Data centres and smaller IT installations |
+| Average PUE | 1.55 | Data centres above 40 kW IT connection capacity |
+
+The energy balance reconciles at the reported precision: 11.8 + 6.1 = 17.9 TWh. The implied PUE from the rounded totals is 1.517, consistent with 1.52.
+
+**Do not use 1.52 and 1.55 interchangeably.** The populations differ. The Bitkom 2023 study defines a data centre threshold of at least 10 racks or more than 40 kW IT connection capacity, while the combined energy analysis also includes smaller IT installations.
+
+## 7. Additional methodological evidence
+
+The 2023 report describes an annually updated structural model that tracks size classes, server performance classes, storage and network systems, cloud/edge/traditional categories, server age and operating states, and facility infrastructure.
+
+The Bitkom 2023 update reports that maximum device power assumptions are used to estimate installed IT connection capacity from equipment quantities. This is a capacity estimate, not annual electricity. Annual energy needs annual-average power or a documented operating-state/load-factor model.
+
+The 2023 update used purchased server-sales data, literature review, an online expert survey (54 respondents, including 35 operators), the Borderstep model, market information from Techconsult, IDC and EITO, and scientific literature/manufacturer information.
+
+See [Borderstep 2023 methodology review](borderstep_2023_methodology_review.md) for detailed scope, evidence and model implications.
