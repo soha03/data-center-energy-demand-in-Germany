@@ -41,7 +41,7 @@ Run:
 The script writes:
 
 - `outputs/tables/day_ahead_price_ml_predictions_2025.csv`: hourly actual prices, benchmarks and model forecasts.
-- `outputs/tables/day_ahead_price_ml_summary_2025.csv`: out-of-sample model metrics.
+- `outputs/tables/day_ahead_price_ml_summary_2025.csv`: full-year out-of-sample model metrics.\n- `outputs/tables/day_ahead_price_ml_diagnostics_2025.csv`: monthly metrics and metrics for the highest-price decile of hours.
 
 ## Interpretation
 
