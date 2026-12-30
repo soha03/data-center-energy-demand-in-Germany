@@ -66,7 +66,7 @@ def realised_metrics(rows: list[dict], loads: list[float], base: list[float]) ->
         "realised_cost_reduction_vs_no_shift_pct":
             100 * (baseline_cost - actual_cost) / baseline_cost if baseline_cost else 0,
         "maximum_hourly_load_mw": max(loads),
-        "actually_deferred_energy_mwh": sum(
+        "net_hourly_load_reduction_mwh": sum(
             max(0.0, b - l) for b, l in zip(base, loads)
         ),
     }
