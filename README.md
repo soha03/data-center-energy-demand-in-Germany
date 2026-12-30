@@ -94,30 +94,31 @@ Any optimisation model will state its objective function, constraints, units and
 
 ## Repository structure
 
-The repository currently follows this structure:
-
 ```text
 data-center-energy-demand-in-Germany/
 ├── data/
-│   ├── raw/              # Source data; not committed if large or restricted
-│   ├── interim/          # Intermediate processed data
-│   └── processed/        # Analysis-ready data
+│   ├── raw/              # Downloaded source data (not committed)
+│   ├── interim/          # Intermediate files
+│   ├── processed/        # Analysis-ready local data (not committed)
+│   └── reference/        # Small, documented reference datasets
 ├── docs/
-│   ├── literature/       # Literature notes and source assessments
-│   └── data_audit/       # Data dictionaries and source audit
+│   ├── data_audit/       # Source definitions and data-quality reviews
+│   ├── literature/       # Literature and methodology notes
+│   ├── modeling/         # Model designs, assumptions and results
+│   └── research/         # Consolidated methodology and evidence
 ├── src/
-│   ├── data/             # Retrieval and validation routines
-│   ├── scenarios/        # Demand scenario calculations
-│   └── analysis/         # Electricity-system analysis
+│   ├── data/             # Retrieval and validation
+│   ├── scenarios/        # Baseline scenario calculations
+│   └── analysis/         # System, forecasting and optimisation analysis
 ├── outputs/
-│   ├── figures/
-│   └── tables/
+│   ├── figures/          # Generated research figures (not committed)
+│   └── tables/           # Generated analysis tables (not committed)
 ├── tests/                # Unit and data-validation tests
 ├── requirements.txt
 └── README.md
 ```
 
-Large raw datasets will generally remain outside version control. The repository will contain retrieval scripts, data documentation and, where appropriate, small derived or test files. The licence for each dataset will be respected independently of the licence applied to project code.
+Large raw datasets and generated outputs are excluded from version control. Retrieval scripts, documented methods, tests and small reference datasets are versioned. The licence for each source dataset must be respected independently of the licence applied to project code.
 
 ## Current status
 
@@ -189,4 +190,4 @@ python src/analysis/forecast_driven_workload_scheduling.py
 python src/analysis/forecast_driven_scheduling_sensitivity.py
 ```
 
-The forecasting script writes full-year, monthly and high-price-hour diagnostics. The reference scheduling script compares four forecast-driven schedules against a published-price perfect-information benchmark. The sensitivity script evaluates all five strategies over the operating-constraint grid using realised 2025 prices.
+The forecasting script writes full-year, monthly and high-price-hour diagnostics. The reference scheduling script compares four forecast-driven schedules against a published-price perfect-information benchmark. The sensitivity script evaluates all five strategies over the operating-constraint grid using realised 2025 prices.\n\nGenerate the five reproducible research figures after running the corresponding analysis scripts:\n\n`python src/analysis/generate_research_figures.py`\n\nThe script writes figures to `outputs/figures/`: hourly price correlations, prices by residual-load quartile, forecast accuracy, scheduling sensitivity to flexible share, and the price-exposure versus peak-load trade-off.
