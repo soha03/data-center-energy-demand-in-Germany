@@ -35,6 +35,19 @@ class OperationalFlexibilityTests(unittest.TestCase):
         self.assertTrue(all(load <= base[i] * 1.5 + 1e-8
                             for i, load in enumerate(loads)))
 
+
+    def test_does_not_shift_work_into_more_expensive_hours(self):
+        rows = [
+            {"date": "2025-01-01", "hour": i, "price": float(i)}
+            for i in range(6)
+        ]
+        base = [100.0] * 6
+        loads, requested, moved, covered = schedule(rows, base, 0.5, 0.5, 3)
+        self.assertEqual(loads, base)
+        self.assertEqual(requested, 0)
+        self.assertEqual(moved, 0)
+        self.assertEqual(covered, 0)
+
     def test_zero_headroom_prevents_deferral(self):
         loads, requested, moved, _ = schedule(
             self.rows, self.base, 0.3, 0.0, 4
