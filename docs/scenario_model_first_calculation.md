@@ -28,7 +28,7 @@ The implementation accounts for leap years.
 
 The calculation treats the reported average server power as average operating power over the year. It does not apply a second utilisation multiplier. If the source's power definition is instead a rated or nameplate value, this assumption must be revised before interpreting the result.
 
-The output is a **server-only diagnostic**, not total data-centre electricity consumption. It excludes storage, network equipment, other IT systems and smaller IT installations, and it does not represent a complete facility population model. It must not be calibrated to the broad Borderstep total by silently adding an unexplained residual.
+Using the 2024 leap-year duration of 8,784 hours, the arithmetic gives approximately 9.34 TWh of server IT electricity and 13.64 TWh after applying PUE 1.46. These are **conditional diagnostic values**, not validated estimates. The output is a **server-only diagnostic**, not total data-centre electricity consumption. It excludes storage, network equipment, other IT systems and smaller IT installations, and it does not represent a complete facility population model. It must not be calibrated to the broad Borderstep total by silently adding an unexplained residual.
 
 ## 4. Why this is not yet a 2030 scenario
 
