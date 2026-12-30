@@ -1,0 +1,157 @@
+# Data Centre Energy Demand in Germany
+
+## Project overview
+
+This project examines the electricity demand associated with data centres in Germany and its implications for the electricity system. It focuses on the growth of digital infrastructure, the possible contribution of AI-related workloads, and the temporal characteristics of electricity demand.
+
+The empirical work will combine published estimates of data-centre electricity consumption with public electricity-system data. Scenario analysis will be used to examine plausible demand trajectories and their implications for system load, renewable generation and electricity-market conditions.
+
+The project is at the research-design and data-audit stage. Quantitative results will be added after the source definitions, coverage and methodological assumptions have been checked.
+
+## Research questions
+
+The initial research questions are:
+
+1. How has electricity consumption associated with data centres in Germany evolved, according to available statistical and industry estimates?
+2. What assumptions about digital infrastructure, server deployment, utilisation and energy efficiency explain published projections of future demand?
+3. How could alternative data-centre demand trajectories affect German electricity-system load through 2030?
+4. How sensitive are system-level results to assumptions about the hourly demand profile and the flexibility of selected digital workloads?
+5. Under what conditions could flexible data-centre workloads respond to renewable generation availability or electricity-market prices?
+
+The questions will be refined following the literature review and the assessment of available data. AI-related demand will be treated carefully: most public sources report total data-centre demand, while a separate, directly observed time series for AI electricity consumption is generally unavailable.
+
+## Scope
+
+- **Geography:** Germany.
+- **Primary subject:** Electricity demand from data centres and associated digital infrastructure.
+- **Time horizon:** Historical analysis based on available observations and estimates, followed by scenarios to 2030. A longer horizon may be considered if source coverage and assumptions support it.
+- **Temporal resolution:** Annual for the data-centre demand baseline; hourly or quarter-hourly for electricity-system data where available.
+- **System outcomes under consideration:** Total grid load, peak load, residual load, renewable-generation alignment and, subject to data suitability, day-ahead prices.
+- **Potential extension:** Spatial concentration of data-centre capacity, conditional on obtaining sufficiently documented regional data.
+
+This is a Germany-focused case study of digital electricity demand. Electricity-market variables provide the system context for the analysis.
+
+## Data sources
+
+The following sources form the initial data inventory. Their definitions and limitations will be documented before any series are combined.
+
+| Source | Intended use | Measurement status and limitations |
+|---|---|---|
+| [Eurostat: Data centres' electricity consumption (isoc_env_ict_nrg)](https://ec.europa.eu/eurostat/databrowser/view/isoc_env_ict_nrg/default/table) | Annual national data-centre electricity consumption; cross-checking the German baseline and its European context. | Annual data for 2020–2024, in GWh. The indicator is based on national energy statistics. Availability, observation flags and country-specific values must be checked before use. |
+| [Borderstep / German government-commissioned study (2025)](https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Publikationen/Technologie/stand-und-entwicklung-des-rechenzentrumsstandorts-deutschland.pdf?__blob=publicationFile&v=10) | Historical estimates, capacity indicators and published projections for Germany; assessment of modelling assumptions. | The report estimates electricity demand for data centres and smaller IT installations together. Its categories and system boundary must be retained when citing or using its figures. |
+| [SMARD market data download](https://www.smard.de/en/downloadcenter/download-market-data/) | German electricity-system context: grid load, generation by source, market data and related variables. | Public system-level data, available at several temporal resolutions. SMARD grid load is electricity taken from the grid; it is not a measurement of data-centre demand. Data coverage and resolution vary by variable. |
+| [SMARD data-use conditions](https://www.smard.de/en/datennutzung) | Licensing and attribution. | Market data are made available under CC BY 4.0, subject to source attribution and the platform's stated conditions. |
+| [International Energy Agency: Energy and AI](https://www.iea.org/reports/energy-and-ai) | International context and scenario assumptions concerning AI, data centres and electricity demand. | Global and regional analysis. Figures will be used with their stated geographic scope, scenario definitions and modelling assumptions. |
+| [European Commission JRC](https://joint-research-centre.ec.europa.eu/) | Additional technical and regulatory evidence on data-centre energy performance, where relevant. | Specific reports and indicators will be added to the source register after review. |
+
+### Data categories and interpretation
+
+The analysis will distinguish four types of information:
+
+1. **Observed or officially reported system data:** for example, SMARD electricity-system time series.
+2. **Official statistical indicators:** for example, Eurostat's annual data-centre electricity-consumption series. Observation flags and revisions will be retained.
+3. **Published estimates:** model-based estimates such as those reported by Borderstep. These will be labelled as estimates and interpreted according to their stated system boundaries.
+4. **Scenario outputs:** values calculated in this project from explicit assumptions. They will be labelled as modelled scenarios, not measurements or official forecasts.
+
+Annual data-centre estimates will not be treated as hourly measurements. Any conversion to an hourly or quarter-hourly profile will be an explicit modelling step, with the profile assumptions and uncertainty documented.
+
+## Methodological approach
+
+The work will proceed in stages.
+
+### 1. Literature and source review
+
+Review academic and institutional work on data-centre electricity demand, AI workloads, server utilisation, hardware efficiency, cooling, power usage effectiveness (PUE), workload scheduling and electricity-system integration.
+
+For each quantitative source, record its publication date, reference year, geographic coverage, definition of a data centre, inclusion of smaller IT installations, treatment of cloud services, estimation method and forecast assumptions.
+
+### 2. Data audit and historical baseline
+
+Retrieve the relevant Eurostat series and published German estimates. Inspect units, annual coverage, missing values, observation flags, revisions and category definitions. Compare the sources only where their boundaries are sufficiently compatible.
+
+SMARD data will be collected separately to describe the German electricity system. Variable definitions, timestamps, time zones, daylight-saving transitions, temporal resolution and missing intervals will be checked.
+
+### 3. Demand scenarios
+
+Develop a transparent set of demand scenarios using documented assumptions. Candidate drivers include installed IT capacity, utilisation, server efficiency, facility overhead and the composition of workloads.
+
+The baseline and scenario assumptions will be linked to published evidence wherever possible. Sensitivity analysis will identify which assumptions account for the largest differences in projected demand. The scenario design will be revised if the source audit shows that some parameters cannot be supported.
+
+### 4. Temporal representation and system analysis
+
+Where annual demand scenarios are translated into hourly or quarter-hourly profiles, the project will state how the profiles are constructed and what they represent. Alternative profiles may reflect different utilisation patterns and degrees of workload flexibility.
+
+The resulting modelled demand profiles can then be compared with SMARD system data. Potential metrics include changes in grid load, peak demand, residual load and coincidence with renewable generation. Price analysis will be undertaken only after checking whether the data and identification strategy support the intended interpretation.
+
+### 5. Flexibility analysis
+
+A later extension may formulate a constrained workload-shifting problem. Its feasibility will depend on evidence about the share of workloads that can be shifted, delay tolerances, energy requirements and operational constraints.
+
+Any optimisation model will state its objective function, constraints, units and assumptions. Results will be interpreted as conditional model outcomes, not as evidence that all data-centre demand is flexible.
+
+## Data quality and research principles
+
+The project will follow these principles throughout:
+
+- Preserve original source files and retain source URLs, retrieval dates, units and metadata.
+- Keep raw, cleaned and modelled data in separate directories.
+- Never silently replace missing observations, interpolate values or remove outliers.
+- Retain statistical observation flags and document all transformations.
+- Check time zones, daylight-saving transitions, duplicated timestamps and interval completeness in time-series data.
+- Keep measured, reported, estimated, forecast and scenario values distinguishable in code, tables and figures.
+- Record assumptions with references and explain why each assumption is needed.
+- Test calculations with small, independently verifiable examples.
+- Report sensitivity to uncertain inputs and avoid false precision.
+- Make scripts reproducible and document software dependencies.
+
+## Planned repository structure
+
+The structure will evolve as the research develops.
+
+```text
+data-center-energy-demand-in-Germany/
+├── data/
+│   ├── raw/              # Source data; not committed if large or restricted
+│   ├── interim/          # Intermediate processed data
+│   └── processed/        # Analysis-ready data
+├── docs/
+│   ├── literature/       # Literature notes and source assessments
+│   └── data_audit/       # Data dictionaries and source audit
+├── notebooks/            # Exploratory analysis and documented experiments
+├── src/
+│   ├── data/             # Retrieval and validation routines
+│   ├── processing/       # Cleaning and transformations
+│   ├── scenarios/        # Demand scenario calculations
+│   └── analysis/         # Electricity-system analysis
+├── outputs/
+│   ├── figures/
+│   └── tables/
+├── tests/                # Unit and data-validation tests
+├── requirements.txt
+└── README.md
+```
+
+Large raw datasets will generally remain outside version control. The repository will contain retrieval scripts, data documentation and, where appropriate, small derived or test files. The licence for each dataset will be respected independently of the licence applied to project code.
+
+## Current status
+
+**Stage 1: Research design and data inventory.**
+
+Initial tasks:
+
+- [ ] Review the German data-centre study and extract its definitions, historical estimates and scenario assumptions.
+- [ ] Retrieve the Eurostat data-centre electricity series and inspect German observations and flags.
+- [ ] Establish a source register and data dictionary.
+- [ ] Download a small SMARD sample and validate timestamps, units and interval completeness.
+- [ ] Define a reproducible historical baseline before constructing scenarios.
+
+No project-specific empirical results are reported at this stage.
+
+## References and source links
+
+- Bundesministerium für Wirtschaft und Klimaschutz (2025), *Stand und Entwicklung des Rechenzentrumsstandorts Deutschland*.
+- Eurostat, *Data centres' electricity consumption*, dataset code `isoc_env_ict_nrg`; source dataset `nrg_d_serq_n`.
+- International Energy Agency (2025), *Energy and AI*.
+- Bundesnetzagentur, SMARD electricity market data and data-use documentation.
+
+Full bibliographic details, page references and access dates will be added to the source register as each source is reviewed.
