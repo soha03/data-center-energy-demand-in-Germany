@@ -14,7 +14,7 @@ from __future__ import annotations
 import csv
 import math
 from collections import defaultdict, deque
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from statistics import mean
 
@@ -58,7 +58,7 @@ def make_forecasts(rows: list[dict], lookback: int = LOOKBACK_SAME_HOUR) -> dict
         history = same_hour_history[row["hour"]]
         forecasts["hourly_persistence"].append(previous_price)
         forecasts["previous_day_same_hour"].append(
-            date_hour_history.get((row["date"], row["hour"]), None)
+            date_hour_history.get(((row["timestamp"].date() - timedelta(days=1)).isoformat(), row["hour"]), None)
         )
         forecasts["trailing_same_hour_mean"].append(
             mean(history) if len(history) == lookback else None
