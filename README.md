@@ -121,17 +121,31 @@ Large raw datasets will generally remain outside version control. The repository
 
 ## Current status
 
-**Stage 1: Research design and data inventory.**
+**Current stage: source audit and model specification.**
 
-Initial tasks:
+Completed:
+- [x] Initial research protocol, source register and scenario-model design.
+- [x] Eurostat and SMARD retrieval scripts.
+- [x] Initial literature review of the Borderstep modelling approach.
+- [x] Server-power interpretation audit.
+- [x] Review of the Borderstep 2023 energy balance and model architecture.
+- [x] Reference-data CSV for the 2022 aggregate energy balance, with a reconciliation test.
+- [x] Initial server-energy calculation utility, explicitly conditional on an annual-average power input.
 
-- [ ] Review the German data-centre study and extract its definitions, historical estimates and scenario assumptions.
-- [ ] Retrieve the Eurostat data-centre electricity series and inspect German observations and flags.
-- [ ] Establish a source register and data dictionary.
-- [ ] Download a small SMARD sample and validate timestamps, units and interval completeness.
-- [ ] Define a reproducible historical baseline before constructing scenarios.
+In progress:
+- [ ] Retrieve and review the detailed 2022 Bitkom baseline study and the 2024 Borderstep server-stock methodology.
+- [ ] Resolve the definition of the 443 W server-power parameter in the 2025 BMWK report.
+- [ ] Establish a documented equipment-level energy balance before adding projections.
+- [ ] Reconcile the broad Borderstep boundary with the Eurostat activity series.
 
-No project-specific empirical results are reported at this stage.
+The 2022 aggregate Borderstep balance is recorded as 17.9 TWh total, 11.8 TWh for IT components and 6.1 TWh for facility infrastructure. These are source-reported estimates, not measurements collected by this project. The server-only calculation is not a calibrated estimate and must not be used as one.
+
+Key audit documents:
+- [Borderstep 2023 methodology review](docs/data_audit/borderstep_2023_methodology_review.md)
+- [Server-power interpretation audit](docs/data_audit/server_power_interpretation.md)
+- [2022 reference energy balance](data/reference/borderstep_2022_energy_balance.csv)
+
+The project is not yet ready for calibrated demand scenarios.
 
 ## References and source links
 
