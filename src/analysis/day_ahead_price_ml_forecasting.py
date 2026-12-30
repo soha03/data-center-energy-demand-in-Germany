@@ -205,12 +205,50 @@ def run(rows: list[dict]) -> tuple[list[dict], list[dict]]:
     return predictions, summary
 
 
+
+def diagnostics_by_month_and_spikes(predictions: list[dict]) -> list[dict]:
+    """Score each model by calendar month and in the highest-price decile."""
+    model_fields = {
+        "previous_same_hour": "previous_same_hour_eur_mwh",
+        "trailing_same_hour_mean": "trailing_same_hour_mean_eur_mwh",
+        "ridge": "ridge_forecast_eur_mwh",
+        "hist_gradient_boosting": "hist_gradient_boosting_forecast_eur_mwh",
+    }
+    actual_all = [row["actual_price_eur_mwh"] for row in predictions]
+    ordered = sorted(actual_all)
+    threshold = ordered[math.floor(0.9 * (len(ordered) - 1))]
+    groups = defaultdict(list)
+    for row in predictions:
+        month = row["delivery_date"][:7]
+        groups[("month", month)].append(row)
+        if row["actual_price_eur_mwh"] >= threshold:
+            groups[("top_decile_price_hours", "2025")].append(row)
+
+    output = []
+    for (group_type, group_value), group_rows in sorted(groups.items()):
+        for model_name, field in model_fields.items():
+            scores = _metrics(
+                [row["actual_price_eur_mwh"] for row in group_rows],
+                [row[field] for row in group_rows],
+            )
+            output.append({
+                "group_type": group_type,
+                "group": group_value,
+                "forecast_model": model_name,
+                "actual_price_threshold_eur_mwh":
+                    threshold if group_type == "top_decile_price_hours" else "",
+                **scores,
+            })
+    return output
+
+
 def main() -> None:
     rows = read_rows()
     predictions, summary = run(rows)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     prediction_path = OUTPUT / "day_ahead_price_ml_predictions_2025.csv"
     summary_path = OUTPUT / "day_ahead_price_ml_summary_2025.csv"
+    diagnostics_path = OUTPUT / "day_ahead_price_ml_diagnostics_2025.csv"
     with prediction_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(predictions[0]))
         writer.writeheader()
@@ -219,9 +257,15 @@ def main() -> None:
         writer = csv.DictWriter(handle, fieldnames=list(summary[0]))
         writer.writeheader()
         writer.writerows(summary)
+    diagnostics = diagnostics_by_month_and_spikes(predictions)
+    with diagnostics_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(diagnostics[0]))
+        writer.writeheader()
+        writer.writerows(diagnostics)
     print(f"Generated {len(predictions)} hourly forecasts for {TEST_YEAR}.")
     print(f"Predictions: {prediction_path}")
     print(f"Summary: {summary_path}")
+    print(f"Monthly and high-price-hour diagnostics: {diagnostics_path}")
     for result in summary:
         print(f"{result['forecast_model']}: MAE={result['mae_eur_mwh']:.3f}, "
               f"RMSE={result['rmse_eur_mwh']:.3f} EUR/MWh")
