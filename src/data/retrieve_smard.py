@@ -15,6 +15,7 @@ import json
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from typing import Any
 
 import requests
@@ -34,8 +35,13 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
+BERLIN = ZoneInfo("Europe/Berlin")
+
+
 def to_epoch_ms(date_text: str) -> int:
-    return int(datetime.fromisoformat(date_text).replace(tzinfo=timezone.utc).timestamp() * 1000)
+    """Convert a German-local calendar date to a Unix timestamp in ms."""
+    local_date = datetime.fromisoformat(date_text).replace(tzinfo=BERLIN)
+    return int(local_date.timestamp() * 1000)
 
 
 def get_json(url: str) -> dict[str, Any]:
@@ -66,9 +72,12 @@ def main() -> None:
         )
 
     start_ms = to_epoch_ms(START)
-    end_ms = to_epoch_ms(END) + 24 * 60 * 60 * 1000 - 1
+    # Use the next local midnight as an exclusive upper bound. This avoids
+    # shifting January observations into December when SMARD timestamps are
+    # represented as UTC milliseconds for German-local midnight.
+    end_exclusive_ms = to_epoch_ms("2026-01-01")
     selected_timestamps = sorted(
-        int(ts) for ts in timestamps if start_ms <= int(ts) <= end_ms
+        int(ts) for ts in timestamps if start_ms <= int(ts) < end_exclusive_ms
     )
     if not selected_timestamps:
         raise ValueError(f"No SMARD {RESOLUTION} chunks found for {START} to {END}")
@@ -104,7 +113,7 @@ def main() -> None:
                 raise ValueError(f"Unexpected observation in chunk {timestamp}: {item!r}")
             observation_time, value = item
             observation_time = int(observation_time)
-            if start_ms <= observation_time <= end_ms:
+            if start_ms <= observation_time < end_exclusive_ms:
                 if observation_time in observations:
                     raise ValueError(f"Duplicate SMARD timestamp: {observation_time}")
                 observations[observation_time] = value
@@ -119,12 +128,14 @@ def main() -> None:
 
     rows = []
     for timestamp, value in sorted(observations.items()):
-        date = datetime.fromtimestamp(timestamp / 1000, tz=timezone.utc)
+        date_utc = datetime.fromtimestamp(timestamp / 1000, tz=timezone.utc)
+        date_local = date_utc.astimezone(BERLIN)
         rows.append(
             {
-                "timestamp_utc": date.isoformat(),
-                "year": date.year,
-                "month": date.month,
+                "timestamp_utc": date_utc.isoformat(),
+                "timestamp_germany": date_local.isoformat(),
+                "year": date_local.year,
+                "month": date_local.month,
                 "value_as_published": value,
             }
         )
@@ -146,7 +157,7 @@ def main() -> None:
         "filter_description": "Electricity consumption: total grid load",
         "region": REGION,
         "resolution": RESOLUTION,
-        "requested_period": {"start": START, "end": END},
+        "requested_period": {"start": START, "end": END, "timezone": "Europe/Berlin"},
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         "observation_count": len(rows),
         "chunk_metadata": chunk_metadata,
