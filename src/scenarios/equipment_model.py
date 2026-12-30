@@ -1,8 +1,9 @@
 """Transparent equipment-stock calculations for data-centre electricity demand.
 
 The module deliberately does not infer missing equipment stocks or scenario
-growth rates. Average server power is treated as average operating power;
-therefore, no additional utilisation multiplier is applied.
+growth rates. The arithmetic requires an annual-average power input. The
+Borderstep report's 443 W figure is not sufficiently defined in the cited
+passage to confirm that interpretation, so using it here is conditional only.
 """
 
 from __future__ import annotations
@@ -22,8 +23,11 @@ def server_it_energy_twh(
 ) -> float:
     """Estimate annual server IT electricity use in TWh.
 
-    Assumes average_server_power_w is average power while the server stock
-    is in operation over the year. It is not a nameplate/rated-power value.
+    This calculation is valid as annual energy only if
+    average_server_power_w represents the annual-average draw across the
+    year. Do not pass rated/nameplate power without an explicit utilisation
+    and operating-state model. The BMWK report's 443 W figure is not
+    sufficiently defined in the cited passage to confirm this condition.
     """
     if server_count < 0:
         raise ValueError("server_count must be non-negative")
