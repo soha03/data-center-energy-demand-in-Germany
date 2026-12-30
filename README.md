@@ -121,7 +121,7 @@ Large raw datasets will generally remain outside version control. The repository
 
 ## Current status
 
-**Current stage: source audit and model specification.**
+**Current stage: historical system analysis and scenario-based flexibility modelling.**
 
 Completed:
 - [x] Initial research protocol, source register and scenario-model design.
@@ -132,11 +132,20 @@ Completed:
 - [x] Reference-data CSV for the 2022 aggregate energy balance, with a reconciliation test.
 - [x] Initial server-energy calculation utility, explicitly conditional on an annual-average power input.
 
-In progress:
-- [ ] Retrieve and review the detailed 2022 Bitkom baseline study and the 2024 Borderstep server-stock methodology.
-- [ ] Resolve the definition of the 443 W server-power parameter in the 2025 BMWK report.
-- [ ] Establish a documented equipment-level energy balance before adding projections.
-- [ ] Reconcile the broad Borderstep boundary with the Eurostat activity series.
+Completed modelling components:
+- [x] SMARD hourly system data validation for 2024–2025, including coverage, units and residual-load checks.
+- [x] Annual data-centre demand comparison against German electricity-system totals.
+- [x] Hourly price, residual-load and renewable-generation diagnostics.
+- [x] Flat and diurnal hourly data-centre demand profiles, with sensitivity analysis.
+- [x] Capacity-constrained daily flexibility scenarios.
+- [x] Operational scheduling prototype with finite workload deadlines, receiving-hour power limits and a past-only price forecast.
+
+Remaining research tasks:
+- [ ] Strengthen the data-centre demand baseline and reconcile source boundaries.
+- [ ] Validate the hourly profile assumptions against facility-level or workload-level evidence.
+- [ ] Evaluate forecast quality against simple benchmarks and test alternative forecast methods.
+- [ ] Calibrate operational flexibility, deadline and power-cap parameters using empirical evidence.
+- [ ] Add spatial/network constraints if sufficiently documented regional data become available.
 
 The 2022 aggregate Borderstep balance is recorded as 17.9 TWh total, 11.8 TWh for IT components and 6.1 TWh for facility infrastructure. These are source-reported estimates, not measurements collected by this project. The server-only calculation is not a calibrated estimate and must not be used as one.
 
@@ -146,7 +155,7 @@ Key audit documents:
 - [Server-power interpretation audit](docs/data_audit/server_power_interpretation.md)
 - [2022 reference energy balance](data/reference/borderstep_2022_energy_balance.csv)
 
-The project is not yet ready for calibrated demand scenarios.
+The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational scheduler is a prototype: its price forecast is a trailing same-hour average, and its flexibility, deadline and receiving-capacity parameters are analyst-selected. These limitations must be resolved or clearly retained in any research output.
 
 ## References and source links
 
