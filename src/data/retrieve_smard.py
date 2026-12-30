@@ -169,3 +169,5 @@ def main() -> None:
     print(f"CSV: {output_path}")
 
 
+if __name__ == "__main__":
+    main()
