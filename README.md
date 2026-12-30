@@ -145,6 +145,8 @@ Completed modelling components:
 - [x] Operational day-ahead scheduling prototype with finite workload deadlines and receiving-hour power limits, using published delivery-day prices available before delivery.
 - [x] Forecast evaluation code comparing hourly persistence, previous-day same-hour and trailing same-hour mean benchmarks.
 - [x] Rolling-origin day-ahead price forecasting experiment with Ridge regression and histogram-based gradient boosting, using a pre-auction information set and 2025 out-of-sample evaluation design.
+- [x] Monthly and high-price-hour forecast diagnostics.
+- [x] Forecast-driven workload scheduling evaluation against realised prices, with published-price perfect information retained as an ex-post benchmark.
 
 Remaining research tasks:
 - [ ] Strengthen the data-centre demand baseline and reconcile source boundaries.
@@ -161,7 +163,7 @@ Key audit documents:
 - [Server-power interpretation audit](docs/data_audit/server_power_interpretation.md)
 - [2022 reference energy balance](data/reference/borderstep_2022_energy_balance.csv)
 
-The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational schedulers use published day-ahead prices, assumed available before the delivery day. The separate forecast evaluation includes a one-step-ahead benchmark and a rolling-origin ML experiment. The ML experiment forecasts 2025 day-ahead prices from historical prices and calendar features using an assumed 11:00 D-1 issue time; it is not yet connected to the operational scheduler. See [Rolling day-ahead price forecasting with machine learning](docs/modeling/day_ahead_price_ml_forecasting.md). The greedy and global linear-programming implementations write separate outputs. The global model maximises modelled day-ahead price-exposure reduction across eligible release-to-receiver assignments subject to release limits, receiver headroom, deadlines and local-day boundaries. Its flexibility, deadline and receiving-capacity parameters are analyst-selected. The moderate profile with 10% flexible share, 10% receiving headroom and a four-hour deadline is the presentation reference scenario, not an empirically calibrated German operating point. Run `python src/analysis/data_centre_operational_flexibility_optimised.py` to generate `outputs/tables/data_centre_operational_flexibility_optimised.csv`.
+The hourly data-centre profiles and flexibility results are exploratory scenarios, not observed demand or calibrated forecasts. The operational schedulers use published day-ahead prices, assumed available before the delivery day. The separate forecast evaluation includes a one-step-ahead benchmark and a rolling-origin ML experiment. The ML experiment forecasts 2025 day-ahead prices from historical prices and calendar features using an assumed 11:00 D-1 issue time. The separate [forecast-driven workload scheduling evaluation](docs/modeling/forecast_driven_workload_scheduling.md) tests whether forecast-based schedules reduce realised price exposure under the moderate reference scenario. Published prices are retained as an ex-post perfect-information benchmark. The greedy and global linear-programming implementations write separate outputs. The global model maximises modelled day-ahead price-exposure reduction across eligible release-to-receiver assignments subject to release limits, receiver headroom, deadlines and local-day boundaries. Its flexibility, deadline and receiving-capacity parameters are analyst-selected. The moderate profile with 10% flexible share, 10% receiving headroom and a four-hour deadline is the presentation reference scenario, not an empirically calibrated German operating point. Run `python src/analysis/data_centre_operational_flexibility_optimised.py` to generate `outputs/tables/data_centre_operational_flexibility_optimised.csv`.
 
 ## References and source links
 
@@ -178,3 +180,13 @@ Full bibliographic details, page references and access dates will be added to th
 The repository includes a rolling-origin day-ahead price forecasting experiment. It compares historical same-hour benchmarks with Ridge regression and histogram-based gradient boosting. Forecast features use only prices from delivery days before the target day and calendar variables; realised target-day system conditions are excluded. The initial training period is 2024 and the out-of-sample evaluation year is 2025, with monthly model re-estimation.
 
 Run `python src/analysis/day_ahead_price_ml_forecasting.py` to generate hourly forecasts and a metrics summary. The modelling design and information-set assumptions are documented in [the ML forecasting note](docs/modeling/day_ahead_price_ml_forecasting.md). Forecast accuracy will be assessed before connecting model forecasts to the workload optimisation.
+
+
+Run the forecast and scheduling experiments in sequence:
+
+```bash
+python src/analysis/day_ahead_price_ml_forecasting.py
+python src/analysis/forecast_driven_workload_scheduling.py
+```
+
+The forecasting script writes full-year, monthly and high-price-hour diagnostics. The scheduling script compares four forecast-driven schedules against a published-price perfect-information benchmark, evaluating every schedule using realised 2025 prices.
