@@ -44,7 +44,7 @@ The 2024 Lawrence Berkeley National Laboratory report explicitly distinguishes r
 If, and only if, 443 W is annual-average power across the 2.4 million server stock, then for leap year 2024:
 
 - Server IT electricity: approximately 9.34 TWh.
-- Applying PUE 1.46: approximately 13.64 TWh facility electricity.
+- No facility total is calculated: applying PUE 1.46 to server-only IT electricity would use an incomplete denominator.
 
 These values are a conditional arithmetic check. They are **not** validated estimates of total German data-centre electricity. They exclude storage and network equipment and may not share the same population boundary as the reported PUE. The BMWK report's headline consumption includes data centres and smaller IT installations together.
 
@@ -58,7 +58,8 @@ For now:
 3. Label any calculation using 443 W as conditional on annual-average power interpretation.
 4. Do not apply a second utilisation multiplier if the input is already annual-average power.
 5. If 443 W is a rated or operating-state value, build an explicit power-state model using idle power, maximum/operational power and utilisation or state durations.
-6. Keep PUE application separate and verify that the PUE population boundary matches the IT-energy population.
+6. Add storage and network IT electricity before applying PUE to estimate facility electricity.
+7. Keep PUE application separate and verify that the PUE population boundary matches the complete IT-energy population.
 
 ## 6. Next evidence needed
 
@@ -72,10 +73,12 @@ For now:
 
 - BMWK (2025), *Stand und Entwicklung des Rechenzentrumsstandorts Deutschland*, printed pp. 40–42.
 - Borderstep Institute, “Zahlen aus der Welt der Rechenzentren,” public model description.
+- Hintemann, R. & Hinterholzer, S. (2023), *Rechenzentren 2022*, reporting 17.9 TWh total electricity and just under 12 TWh for IT components.
 - Lawrence Berkeley National Laboratory (2024), *2024 United States Data Center Energy Usage Report*, section “Server Power Draw,” pp. 17–19.
 
 ## Source links
 
 - BMWK report: https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Publikationen/Technologie/stand-und-entwicklung-des-rechenzentrumsstandorts-deutschland.pdf?__blob=publicationFile&v=10
 - Borderstep model description: https://www.borderstep.de/facts-and-figures/zahlen-aus-der-welt-der-rechenzentren/
+- Borderstep 2022 report: https://www.borderstep.de/wp-content/uploads/2023/08/Borderstep_Rechenzentren2022_final.pdf
 - LBNL report: https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report.pdf
