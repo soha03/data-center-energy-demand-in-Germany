@@ -248,7 +248,7 @@ def plot_scheduling_strategy_comparison() -> None:
     means = []
     for key, label, colour in strategies:
         selected = [
-            float(row["realised_load_weighted_price_eur_mwh"])
+            float(row["realised_weighted_price_eur_mwh"])
             for row in rows if row["scheduling_strategy"] == key
         ]
         if not selected:
