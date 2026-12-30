@@ -105,7 +105,7 @@ def run(rows: list[dict]) -> list[dict]:
             "requested_deferrable_energy_mwh": requested,
             "scheduled_energy_mwh": moved,
             "share_requested_scheduled_pct": 100 * moved / requested if requested else 0,
-            "hours_with_eligible_receivers": covered,
+            "hours_with_eligible_release_opportunities": covered,
             **metrics,
             "baseline_no_shift_weighted_price_eur_mwh":
                 no_shift["realised_load_weighted_price_eur_mwh"],
